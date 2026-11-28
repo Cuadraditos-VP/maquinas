@@ -8,6 +8,8 @@
   <meta http-equiv="Expires" content="0">
   <title>Máquinas</title>
   <meta name="theme-color" content="#1e3a5f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Máquinas">
@@ -1144,6 +1146,96 @@
       font-size: var(--dia-letra-ct) !important;
       font-weight: 700 !important;
     }
+    /* ===================== DISEÑO "TARJETAS" (igual que jefes) ===================== */
+    :root { --ink: #111827; --grid: #e5e7eb; --grid-v: #e5e7eb; }
+    body { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; background: #fff; color: var(--ink); }
+    .group-body .table-wrap { padding: 4px 10px 0; }
+    #groupSection1.group { border: 0 !important; box-shadow: none !important; background: transparent; }
+    .grp-card {
+      width: max-content;
+      max-width: none;
+      margin: 0 auto 36px;
+      border: 1px solid var(--ink);
+      border-radius: 12px;
+      overflow: clip;
+      background: #fff;
+      box-shadow: 0 10px 26px rgba(17, 24, 39, 0.58), 0 4px 9px rgba(17, 24, 39, 0.34);
+    }
+    .grp-card table { border-collapse: collapse; margin: 0 !important; }
+    .grp-card thead th,
+    .grp-card thead th:not(.sticky-col):not(.sticky-col-2),
+    .grp-card thead th.weekend {
+      background: #fff !important;
+      color: var(--ink) !important;
+      border: 0;
+      border-left: 1px solid var(--grid-v);
+      border-bottom: 1px solid var(--ink) !important;
+      height: 46px !important;
+      padding: 4px 1px !important;
+      line-height: 1.1;
+    }
+    .grp-card thead th .wd { display: block; font-size: 0.56rem; font-weight: 600; color: #6b7280; letter-spacing: 0.03em; }
+    .grp-card thead th .day-num { display: block; font-size: 1rem !important; font-weight: 600 !important; color: var(--ink); margin-top: 1px; }
+    .grp-card thead th.grp-label {
+      text-align: left !important; padding-left: 10px !important;
+      font-size: 0.72rem !important; font-weight: 800; letter-spacing: 0.02em;
+      overflow: visible; white-space: nowrap; border-left: 0;
+    }
+    .grp-card thead th.sticky-col-2 { border-left: 0; }
+    .grp-card thead th.sticky-col, .grp-card thead th.sticky-col-2 { z-index: 60 !important; }
+    .grp-card thead th { top: auto !important; }
+    .grp-card:last-of-type { margin-bottom: 0; }
+    .grp-card td.sticky-col,
+    .grp-card td.sticky-col-2,
+    .grp-card tbody tr:nth-child(even) td.sticky-col,
+    .grp-card tbody tr:nth-child(even) td.sticky-col-2 { background: #fff !important; box-shadow: none !important; }
+    .grp-card th.sticky-col, .grp-card th.sticky-col-2 { box-shadow: none !important; }
+    .grp-card td.sticky-col {
+      color: #6b7280; font-weight: 500; font-size: 0.68rem; padding-left: 10px; text-align: left;
+      border: 0; border-bottom: 1px solid var(--grid);
+    }
+    .grp-card td.sticky-col-2 {
+      color: var(--ink); font-weight: 700; font-size: 0.68rem;
+      border: 0; border-bottom: 1px solid var(--grid);
+    }
+    .grp-card th.sticky-col-2, .grp-card td.sticky-col-2,
+    body.names-hidden .grp-card th.sticky-col, body.names-hidden .grp-card td.sticky-col {
+      border-right: 1px solid var(--ink) !important;
+    }
+    /* La línea negra entre nombres y días, dibujada encima: así no desaparece al deslizar de costado */
+    .grp-card td.sticky-col-2, .grp-card th.sticky-col-2, body.names-hidden .grp-card td.sticky-col { overflow: visible !important; }
+    .grp-card td.sticky-col-2::after, .grp-card th.sticky-col-2::after, body.names-hidden .grp-card td.sticky-col::after {
+      content: ""; position: absolute; right: -1px; top: -1px; bottom: -1px; width: 1px;
+      background: var(--ink); z-index: 1; pointer-events: none;
+    }
+    body.names-hidden .grp-card td.sticky-col-2::after, body.names-hidden .grp-card th.sticky-col-2::after { content: none; }
+    /* Al desplazar de costado, legajo y nombre se pegan al borde de la pantalla */
+    .grp-card th.sticky-col, .grp-card td.sticky-col { left: -10px !important; }
+    .grp-card th.sticky-col-2, .grp-card td.sticky-col-2 { left: calc(var(--col-legajo) - 10px) !important; }
+    .grp-card tbody td:not(.sticky-col):not(.sticky-col-2) {
+      border: 1px solid var(--grid);
+      border-left-color: var(--grid-v); border-right-color: var(--grid-v);
+      height: 32px !important;
+    }
+    .grp-card tbody tr:last-child td { border-bottom: 0 !important; }
+    .grp-card .week-sep { border-left: 1px solid var(--ink) !important; }
+    /* ===== Celular: columnas de legajo y apellido al ancho justo (medido por la app), como en jefes ===== */
+    @media (max-width: 1000px), (pointer: coarse) {
+      :root { --col-legajo: var(--fit-leg, 46px); --col-nombre: var(--fit-nom, 88px); }
+      th.sticky-col, td.sticky-col {
+        width: var(--col-legajo) !important; min-width: var(--col-legajo) !important; max-width: var(--col-legajo) !important;
+      }
+      th.sticky-col-2, td.sticky-col-2 {
+        width: var(--col-nombre) !important; min-width: var(--col-nombre) !important; max-width: var(--col-nombre) !important;
+        left: var(--col-legajo) !important;
+      }
+      .grp-card td.sticky-col { padding: 0 2px 0 6px !important; }
+      .grp-card td.sticky-col-2 { padding: 0 4px !important; white-space: nowrap; overflow: hidden; }
+      .grp-card thead th.grp-label { padding-left: 6px !important; }
+      .grp-card thead th.sticky-col { z-index: 61 !important; }
+      .grp-card th.sticky-col, .grp-card td.sticky-col { left: -10px !important; }
+      .grp-card th.sticky-col-2, .grp-card td.sticky-col-2 { left: calc(var(--col-legajo) - 10px) !important; }
+    }
   </style>
 </head>
 <body class="month-view">
@@ -1181,13 +1273,18 @@
     <section class="group" id="groupSection1">
     <div class="group-body">
     <div class="table-wrap" id="scheduleWrap">
-        <table id="scheduleTable">
-          <thead>
-            <tr id="dayHeadRow"></tr>
-          </thead>
-          <tbody id="group1"></tbody>
-          <tbody id="group2"></tbody>
-        </table>
+        <div class="grp-card">
+          <table id="scheduleTable">
+            <thead><tr id="dayHeadRow"></tr></thead>
+            <tbody id="group1"></tbody>
+          </table>
+        </div>
+        <div class="grp-card">
+          <table id="scheduleTable2">
+            <thead><tr id="dayHeadRow2"></tr></thead>
+            <tbody id="group2"></tbody>
+          </table>
+        </div>
         <div class="scroll-pad" aria-hidden="true"></div>
       </div>
     </div>
@@ -1638,17 +1735,38 @@
       }
     }
 
+    // Mide el legajo y el apellido más largos y ajusta las dos columnas fijas a ese ancho justo
+    // (como en jefes), así en el celular entran más días.
+    let fitCanvas = null;
+    function fitNameCols() {
+      const idCell = document.querySelector(".grp-card td.sticky-col");
+      const nmCell = document.querySelector(".grp-card td.sticky-col-2");
+      if (!idCell || !nmCell || !people.length) return;
+      fitCanvas = fitCanvas || document.createElement("canvas");
+      const ctx = fitCanvas.getContext("2d");
+      const widest = (cell, texts) => {
+        const cs = getComputedStyle(cell);
+        ctx.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+        return Math.max(...texts.map(t => ctx.measureText(String(t || "")).width));
+      };
+      const idW = Math.ceil(widest(idCell, people.map(p => p.id)) + 6 + 2 + 2);
+      const nmW = Math.ceil(widest(nmCell, people.map(p => p.name)) + 4 + 4 + 2 + 2);
+      const root = document.documentElement.style;
+      root.setProperty("--fit-leg", idW + "px");
+      root.setProperty("--fit-nom", nmW + "px");
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitNameCols());
+
     function renderGroups() {
       if (selectedDay === null) {
         g1.innerHTML = "";
         g2.innerHTML = "";
-        g1.appendChild(groupTitleRow("Grupo 1", GROUP_SPLIT, DAYS + 2));
-        g2.appendChild(groupTitleRow("Grupo 2", people.length - GROUP_SPLIT, DAYS + 2));
         people.forEach((p, pi) => {
           const row = buildRow(p, pi);
           if (pi < GROUP_SPLIT) g1.appendChild(row);
           else g2.appendChild(row);
         });
+        fitNameCols();
       } else {
         dayBody1.innerHTML = "";
         dayBody2.innerHTML = "";
@@ -1726,19 +1844,21 @@
 
     // Arma el encabezado de días según el mes (cantidad de días y día de la semana del 1)
     function renderDayHead() {
-      const row = document.getElementById("dayHeadRow");
-      row.innerHTML = '<th class="sticky-col">Legajo</th><th class="sticky-col-2">Apellido</th>';
-      for (let d = 0; d < DAYS; d++) {
-        const wd = (MES.startWd + d) % 7;
-        const th = document.createElement("th");
-        th.dataset.di = String(d);
-        const cls = [];
-        if (wd >= 5) cls.push("weekend");
-        if (wd === 0 && d > 0) cls.push("week-sep");
-        th.className = cls.join(" ");
-        th.innerHTML = WEEKDAY_ABBR[wd] + '<br><span class="day-num">' + (d + 1) + "</span>";
-        row.appendChild(th);
-      }
+      ["dayHeadRow", "dayHeadRow2"].forEach((rowId, gi) => {
+        const row = document.getElementById(rowId);
+        row.innerHTML = '<th class="sticky-col grp-label">GRUPO ' + (gi + 1) + '</th><th class="sticky-col-2"></th>';
+        for (let d = 0; d < DAYS; d++) {
+          const wd = (MES.startWd + d) % 7;
+          const th = document.createElement("th");
+          th.dataset.di = String(d);
+          const cls = [];
+          if (wd >= 5) cls.push("weekend");
+          if (wd === 0 && d > 0) cls.push("week-sep");
+          th.className = cls.join(" ");
+          th.innerHTML = '<span class="wd">' + WEEKDAY_ABBR[wd] + '</span><span class="day-num">' + (d + 1) + "</span>";
+          row.appendChild(th);
+        }
+      });
     }
 
     // Deja todo listo para mostrar un mes: fechas, título, encabezado y ediciones locales
@@ -2153,12 +2273,12 @@
       daySortByShift = !daySortByShift;
       refreshAfterEdit();
     });
-    document.getElementById("dayHeadRow").addEventListener("click", (e) => {
+    ["dayHeadRow", "dayHeadRow2"].forEach(id => document.getElementById(id).addEventListener("click", (e) => {
       const th = e.target.closest("th[data-di]");
       if (!th) return;
       e.preventDefault();
       toggleDayFilter(Number(th.dataset.di));
-    });
+    }));
     document.getElementById("btnClearDay").addEventListener("click", () => {
       selectedDay = null;
       daySortByShift = false;
