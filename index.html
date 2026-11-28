@@ -769,12 +769,12 @@
     }
     body.is-admin .user-btn { background: #16a34a; }
     .user-btn svg { width: 18px; height: 18px; fill: currentColor; }
-    #loginOverlay {
+    #loginOverlay, .mq-ov {
       display: none; position: fixed; inset: 0; z-index: 80;
       background: rgba(15,23,42,.55); align-items: center; justify-content: center;
       padding: 16px;
     }
-    #loginOverlay.open { display: flex; }
+    #loginOverlay.open, .mq-ov.open { display: flex; }
     .login-box {
       width: 100%; max-width: 280px; background: #fff;
       border-radius: 14px; padding: 16px;
@@ -1236,6 +1236,29 @@
       .grp-card th.sticky-col, .grp-card td.sticky-col { left: -10px !important; }
       .grp-card th.sticky-col-2, .grp-card td.sticky-col-2 { left: calc(var(--col-legajo) - 10px) !important; }
     }
+    /* ===== Firebase: legajo + clave ===== */
+    .mq-ov { z-index: 90; }
+    .mq-ov .login-box { max-width: 330px; }
+    .mq-ov p { font-size: 0.85rem; color: #334155; line-height: 1.4; margin: 0 0 8px; }
+    .mq-ov .alt { background: #e2e8f0 !important; color: #334155 !important; }
+    .mq-ov .link { background: none !important; color: #1e3a5f !important; text-decoration: underline; font-weight: 600; }
+    .mq-ok { color: #166534; font-size: 0.85rem; font-weight: 700; margin: 6px 0; }
+    body:not(.fb-on) .fb-only { display: none !important; }
+    #sinDatos { display: none; margin: 30px auto; max-width: 340px; padding: 20px 16px; text-align: center;
+      border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; }
+    #sinDatos.show { display: block; }
+    #sinDatosTxt { font-size: 0.95rem; font-weight: 600; color: #334155; margin-bottom: 14px; line-height: 1.4; }
+    #sinDatosYo { border: 0; border-radius: 10px; padding: 10px 20px; background: #0f766e; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    body.sin-datos #groupSection1, body.sin-datos #daySplit, body.sin-datos #dayFilterBar { display: none !important; }
+    #celList { max-height: 55vh; overflow-y: auto; margin: 6px 0; }
+    .cel-row { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-bottom: 1px solid #e2e8f0; font-size: 0.8rem; }
+    .cel-row .cel-n { flex: 1; min-width: 0; }
+    .cel-row .cel-n small { display: block; color: #64748b; font-weight: 500; }
+    .cel-row button { width: auto !important; margin: 0 !important; padding: 6px 10px !important; background: #b91c1c !important; font-size: 0.75rem; }
+    #mqToast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+      background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+      z-index: 200; display: none; max-width: 90vw; text-align: center; }
+    #mqToast.show { display: block; }
   </style>
 </head>
 <body class="month-view">
@@ -1248,6 +1271,50 @@
       <button type="button" id="loginCancel" style="background:#e2e8f0;color:#334155">Cancelar</button>
     </div>
   </div>
+  <!-- ¿Quién sos? (legajo, y la clave si ya eligió una) -->
+  <div id="yoOverlay" class="mq-ov">
+    <div class="login-box">
+      <h2>¿Quién sos?</h2>
+      <div id="yoPaso1">
+        <p>Escribí tu número de legajo.</p>
+        <input id="yoLegajo" type="text" inputmode="numeric" placeholder="Legajo" autocomplete="off">
+        <div class="login-err" id="yoMsg"></div>
+        <button type="button" id="yoBuscar">Seguir</button>
+      </div>
+      <div id="yoPaso2" style="display:none">
+        <div class="mq-ok" id="yoNombre"></div>
+        <div id="yoConClave" style="display:none">
+          <p>Escribí tu clave de 4 números.</p>
+          <input id="yoClave" type="password" inputmode="numeric" maxlength="4" placeholder="Clave" autocomplete="off">
+        </div>
+        <div class="login-err" id="yoMsg2"></div>
+        <button type="button" id="yoSi">Sí, soy yo</button>
+        <button type="button" id="yoOlvide" class="link" style="display:none">Me olvidé la clave</button>
+        <button type="button" id="yoNo" class="alt">No soy yo</button>
+      </div>
+      <button type="button" id="yoCerrar" class="alt">Cerrar</button>
+    </div>
+  </div>
+  <!-- Elegir la clave (obligatorio la primera vez) -->
+  <div id="claveOverlay" class="mq-ov">
+    <div class="login-box">
+      <h2>Elegí tu clave</h2>
+      <p id="claveIntro"></p>
+      <input id="clave1" type="password" inputmode="numeric" maxlength="4" placeholder="Tu clave (4 números)" autocomplete="off">
+      <input id="clave2" type="password" inputmode="numeric" maxlength="4" placeholder="Repetila" autocomplete="off">
+      <div class="login-err" id="claveMsg"></div>
+      <button type="button" id="claveOk">Guardar mi clave</button>
+    </div>
+  </div>
+  <!-- Admin: celulares registrados -->
+  <div id="celOverlay" class="mq-ov">
+    <div class="login-box">
+      <h2>Celulares registrados</h2>
+      <div id="celList"></div>
+      <button type="button" id="celCerrar" class="alt">Cerrar</button>
+    </div>
+  </div>
+  <div id="mqToast"></div>
   <div class="container">
     <header>
       <div class="topbar">
@@ -1258,12 +1325,15 @@
         <button type="button" id="btnToggleNames" class="names-toggle-btn admin-only" title="Ocultar nombres">N</button>
         <select id="monthSelect" class="month-select" title="Mes" aria-label="Mes" style="display:none"></select>
         <h1><span class="title-full" id="titleFull">PROGRAMACIÓN MÁQUINAS</span><span class="title-short" id="titleShort"></span></h1>
+        <button type="button" id="btnPublish" class="json-btn admin-only fb-only" title="Publicar el mes para todos">⬆ Publicar</button>
+        <button type="button" id="btnCelulares" class="json-btn admin-only fb-only" title="Celulares registrados">📱 Celulares</button>
         <button type="button" id="btnExportJson" class="json-btn admin-only" title="Exportar JSON">↓ JSON</button>
         <button type="button" id="btnCopyJson" class="json-btn admin-only" title="Copiar JSON al portapapeles">⧉ Copiar</button>
         <button type="button" id="btnImportJson" class="json-btn admin-only" title="Importar JSON">↑ JSON</button>
         <input id="importJsonFile" type="file" accept="application/json,.json" hidden>
       </div>
     </header>
+    <div id="sinDatos"><div id="sinDatosTxt"></div><button type="button" id="sinDatosYo">¿Quién sos?</button></div>
     <div id="dayFilterBar">
       <span id="dayFilterLabel">Sólo un día</span>
       <button type="button" id="btnDaySort">Por turno</button>
@@ -1337,6 +1407,26 @@
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // ========== FIREBASE (proyecto propio de máquinas) ==========
+    // Bloque "firebaseConfig" del proyecto (Configuración del proyecto → Tus apps → Web).
+    // Si queda en null, la app funciona como antes (JSON de GitHub).
+    const FIREBASE_CONFIG = window.__FB_CONFIG_PRUEBA || null;
+    let fbReady = false, fbDb = null, fbAuth = null;
+    try {
+      if (FIREBASE_CONFIG && window.firebase) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        fbDb = firebase.firestore();
+        try { fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
+        fbAuth = firebase.auth();
+        fbReady = true;
+      }
+    } catch (e) { fbReady = false; }
+    const FB_ON = fbReady;
+  </script>
   <script>
     // iPhone: marca el cuerpo para dejar lugar a la "nube" de arriba (igual que en jefes)
     if (/iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
@@ -1443,7 +1533,8 @@
     // Cuántas personas tiene el Grupo 1 en cada mes (el resto es Grupo 2)
     const SPLIT_BY_MES = { "2026-10": 16, "2026-11": 19 };
 
-    let people = SEED_BY_MES[FIRST_MES].map(p => ({ id: p.id, name: p.name, codes: p.codes.slice() }));
+    // Con Firebase no se muestra nada hasta que el celular se registra (los datos vienen de Firebase)
+    let people = FB_ON ? [] : SEED_BY_MES[FIRST_MES].map(p => ({ id: p.id, name: p.name, codes: p.codes.slice() }));
 
     // Snapshot de la programación INICIAL del mes: nunca se pisa,
     // ni al cargar un JSON nuevo ni al hacer ediciones. Sirve para poder
@@ -1896,10 +1987,14 @@
         applyCatalog(data);
         people = normalizePeople(data.people);
       } else {
-        people = normalizePeople(SEED_BY_MES[key]);
+        people = normalizePeople((!FB_ON && SEED_BY_MES[key]) || []);
       }
       ORIGINAL_CODES = people.map(p => p.codes.slice());
-      if (SEED_BY_MES[key]) {
+      if (data && Array.isArray(data.inicial) && data.inicial.length) {
+        // La "inicial" guardada en Firebase con el mes (la primera versión publicada)
+        const ini = normalizePeople(data.inicial);
+        INITIAL_CODES = people.map((p, i) => { const q = ini.find(x => x.id === p.id) || ini[i]; return q ? q.codes.slice() : p.codes.slice(); });
+      } else if (!FB_ON && SEED_BY_MES[key]) {
         INITIAL_CODES = normalizePeople(SEED_BY_MES[key]).map(p => p.codes.slice());
       } else {
         // Mes sin semilla: la primera versión publicada que vio este dispositivo queda como "inicial"
@@ -1920,7 +2015,7 @@
     // Vuelve a traer el JSON del mes que se está viendo (auto-actualización)
     async function loadSharedSchedule() {
       const mes = currentMes;
-      const data = await fetchMes(mes);
+      const data = FB_ON ? MES_DATA[mes] : await fetchMes(mes);
       if (mes !== currentMes) return; // cambiaron de mes mientras cargaba
       if (data) {
         MES_DATA[mes] = data;
@@ -1972,6 +2067,7 @@
     });
 
     async function initApp() {
+      if (FB_ON) { setTimeout(fbIniciar, 0); return; } // con Firebase, los meses llegan al registrarse
       const cands = candidateMeses();
       const results = await Promise.all(cands.map(k => fetchMes(k)));
       cands.forEach((k, i) => { if (results[i]) MES_DATA[k] = results[i]; });
@@ -1995,6 +2091,7 @@
     setInterval(() => {
       const openOverlay = document.querySelector(".palette-overlay.open, #loginOverlay.open");
       if (openOverlay) return; // no interrumpir si hay un modal abierto (editando un turno, login, etc.)
+      if (FB_ON) return; // con Firebase los cambios llegan solos
       loadSharedSchedule();
     }, AUTO_REFRESH_MS);
 
@@ -2008,7 +2105,7 @@
       location.replace(location.pathname + "?v=" + Date.now());
     }, FULL_RELOAD_MS);
 
-    let currentUser = sessionStorage.getItem("maqUser") || "";
+    let currentUser = FB_ON ? "" : (sessionStorage.getItem("maqUser") || "");
     function setAdminUI() {
       document.body.classList.toggle("is-admin", currentUser === "ADMIN");
       if (window.__applyNames) window.__applyNames();
@@ -2017,6 +2114,7 @@
     setAdminUI();
     const loginOverlay = document.getElementById("loginOverlay");
     document.getElementById("btnUser").addEventListener("click", () => {
+      if (FB_ON) { fbBotonUsuario(); return; }
       if (currentUser === "ADMIN") {
         if (confirm("¿Cerrar sesión de admin?")) {
           currentUser = "";
@@ -2141,7 +2239,8 @@
           try { localStorage.removeItem(editsKey(currentMes)); } catch (err) {}
           renderGroups();
           applyColors();
-          alert("JSON importado. Para que lo vean todos, subí ese mismo archivo a GitHub como " + MES.file);
+          alert(FB_ON ? "JSON importado. Para que lo vean todos, tocá ⬆ Publicar."
+            : "JSON importado. Para que lo vean todos, subí ese mismo archivo a GitHub como " + MES.file);
         } catch (err) {
           alert("JSON inválido");
         }
@@ -2423,6 +2522,489 @@
       if (!cell) return;
       openPersonCalendar(Number(cell.dataset.pi));
     });
+
+    // ======================================================================
+    // ========== FIREBASE: cada uno entra con su legajo y su clave ==========
+    // Colecciones (proyecto propio de máquinas):
+    //   maquinas/{mes}            turnos del mes (solo registrados y admin; publica el admin)
+    //   padron_maquinas/{legajo}  legajo → nombre (se busca de a uno, para "¿Quién sos?")
+    //   legajos_maquinas/{legajo} { uid } un solo celular/cuenta por legajo
+    //   yo_maquinas/{uid}         { id: legajo } qué legajo eligió cada celular
+    //   cuentas_maquinas/{legajo} { uid, v } ese legajo ya eligió clave (v: número de cuenta)
+    // La clave es una cuenta de Firebase (correo inventado + contraseña) pegada a la llave
+    // anónima del celular: el uid no cambia, así que el registro sigue igual.
+    // ======================================================================
+    const TURNOS_COLLECTION = "maquinas";
+    const PADRON_COLLECTION = "padron_maquinas";
+    const LEG_COLLECTION = "legajos_maquinas";
+    const YO_COLLECTION = "yo_maquinas";
+    const CUENTA_COLLECTION = "cuentas_maquinas";
+    const CUENTA_DOM = "@maquinas.example.com";
+    function cuentaEmail(leg, v) { return "l" + leg + (v > 0 ? "-" + v : "") + CUENTA_DOM; }
+    function cuentaPw(leg, pin) { return "vp" + pin + "-" + leg; } // Firebase pide 6 letras como mínimo
+    function esCuentaClave(u) { return !!u && !u.isAnonymous && String(u.email || "").toLowerCase().endsWith(CUENTA_DOM); }
+    function esCelular(u) { return !!u && (u.isAnonymous || esCuentaClave(u)); }
+
+    let miLegajo = null, registroOk = false, turnosUnsub = null, turnosListos = false, mostrado = false;
+    try { miLegajo = localStorage.getItem("maqYo") || null; } catch (e) {}
+    const $ = id => document.getElementById(id);
+    let toastT = null;
+    function toast(msg) {
+      const t = $("mqToast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3500);
+    }
+    function nombreLindo(n) {
+      const a = String(n || "").split(",")[0].trim();
+      return a ? a.charAt(0) + a.slice(1).toLowerCase() : "";
+    }
+
+    // ---- Cartel cuando no hay nada para mostrar ----
+    function actualizarSinDatos() {
+      if (!FB_ON) return;
+      const vacio = !people.length;
+      $("sinDatos").classList.toggle("show", vacio);
+      document.body.classList.toggle("sin-datos", vacio);
+      if (!vacio) return;
+      const falta = currentUser !== "ADMIN" && !registroOk;
+      $("sinDatosTxt").textContent = falta ? "Para ver la programación, decinos quién sos (con tu número de legajo)."
+        : turnosListos ? "Todavía no hay programación cargada." : "Cargando la programación…";
+      $("sinDatosYo").style.display = falta ? "" : "none";
+    }
+
+    // ---- Turnos (solo con registro o admin) ----
+    function mesInicial() {
+      let want = null;
+      try { want = sessionStorage.getItem("maqMes"); } catch (e) {}
+      if (want && AVAILABLE_MESES.includes(want)) return want;
+      const now = new Date();
+      const today = mesKeyOf(now.getFullYear(), now.getMonth() + 1);
+      return AVAILABLE_MESES.includes(today) ? today : AVAILABLE_MESES[AVAILABLE_MESES.length - 1];
+    }
+    function startTurnos() {
+      if (turnosUnsub || !FB_ON) return;
+      turnosUnsub = fbDb.collection(TURNOS_COLLECTION).onSnapshot(qs => {
+        const cambiados = [];
+        qs.docChanges().forEach(ch => {
+          if (ch.type === "removed") { delete MES_DATA[ch.doc.id]; cambiados.push(ch.doc.id); return; }
+          const d = ch.doc.data();
+          if (!d || !Array.isArray(d.people) || !d.people.length) return;
+          MES_DATA[ch.doc.id] = d;
+          cambiados.push(ch.doc.id);
+        });
+        turnosListos = true;
+        mesesLlegaron(cambiados);
+      }, err => {
+        console.warn("Turnos:", err);
+        turnosUnsub = null;
+        // Si dejó de tener permiso (por ejemplo, el admin liberó su legajo), se revisa el registro
+        if (err && err.code === "permission-denied") setTimeout(() => revisarRegistro(fbAuth.currentUser), 1500);
+      });
+    }
+    function stopTurnos() {
+      if (turnosUnsub) { try { turnosUnsub(); } catch (e) {} }
+      turnosUnsub = null; turnosListos = false; mostrado = false;
+      Object.keys(MES_DATA).forEach(k => delete MES_DATA[k]);
+      AVAILABLE_MESES = [];
+      people = []; ORIGINAL_CODES = []; INITIAL_CODES = [];
+      renderGroups(); fillMonthSelect(); actualizarSinDatos();
+    }
+    function mesesLlegaron(cambiados) {
+      AVAILABLE_MESES = Object.keys(MES_DATA).sort();
+      if (!AVAILABLE_MESES.length) {
+        mostrado = false; people = []; renderGroups();
+      } else if (!mostrado || !AVAILABLE_MESES.includes(currentMes)) {
+        mostrado = true;
+        switchMonth(mesInicial());
+      } else if (cambiados.includes(currentMes)) {
+        loadSharedSchedule();
+      }
+      fillMonthSelect();
+      actualizarSinDatos();
+      if (currentUser === "ADMIN") migrarLegado();
+    }
+
+    // ---- Registro de este celular ----
+    async function registroDe(u) {
+      const yo = await fbDb.collection(YO_COLLECTION).doc(u.uid).get();
+      const id = yo.exists && yo.data() ? String(yo.data().id || "") : "";
+      if (!id) return null;
+      const leg = await fbDb.collection(LEG_COLLECTION).doc(id).get();
+      return leg.exists && leg.data() && leg.data().uid === u.uid ? id : null;
+    }
+    let revisando = false;
+    async function revisarRegistro(u) {
+      if (!u || !esCelular(u) || revisando) return;
+      revisando = true;
+      let id = null;
+      try { id = await registroDe(u); } catch (e) { console.warn("Registro:", e); revisando = false; return; }
+      revisando = false;
+      if (fbAuth.currentUser !== u) return; // mientras tanto cambió la sesión
+      if (id) {
+        registroOk = true; miLegajo = id;
+        try { localStorage.setItem("maqYo", id); } catch (e) {}
+        $("yoOverlay").classList.remove("open");
+        startTurnos();
+        vigilarReserva(u, id);
+        actualizarSinDatos();
+        revisarClave(u, id);
+        return;
+      }
+      registroOk = false;
+      vigilarReserva(null);
+      stopTurnos();
+      if (esCuentaClave(u)) { fbAuth.signOut(); return; } // su legajo se liberó: vuelve a ser un celular nuevo
+      actualizarSinDatos();
+      abrirYo();
+    }
+
+    // Si el admin libera el legajo, este aparato deja de ver la programación en el momento
+    let reservaUnsub = null;
+    function vigilarReserva(u, id) {
+      if (reservaUnsub) { try { reservaUnsub(); } catch (e) {} reservaUnsub = null; }
+      if (!u || !id) return;
+      reservaUnsub = fbDb.collection(LEG_COLLECTION).doc(id).onSnapshot(d => {
+        const mia = d.exists && d.data() && d.data().uid === u.uid;
+        if (!mia && registroOk && fbAuth.currentUser === u) revisarRegistro(u);
+      }, () => {});
+    }
+
+    // ---- ¿Quién sos? ----
+    let elegido = null; // { id, name, cuenta: { v } | null }
+    function abrirYo() {
+      if (currentUser === "ADMIN") return;
+      elegido = null;
+      $("yoPaso1").style.display = ""; $("yoPaso2").style.display = "none";
+      $("yoMsg").textContent = ""; $("yoLegajo").value = "";
+      $("yoBuscar").disabled = false;
+      $("yoOverlay").classList.add("open");
+    }
+    async function buscarLegajo() {
+      const id = $("yoLegajo").value.trim().replace(/\D/g, "");
+      const msg = $("yoMsg");
+      if (!id) { msg.textContent = "Escribí tu número de legajo."; return; }
+      if (!fbAuth.currentUser) { msg.textContent = "Esperá unos segundos y probá de nuevo."; return; }
+      $("yoBuscar").disabled = true; msg.textContent = "";
+      try {
+        const pd = await fbDb.collection(PADRON_COLLECTION).doc(id).get();
+        if (!pd.exists || !pd.data()) { msg.textContent = "No encontramos ese legajo. Revisalo o avisale al administrador."; return; }
+        const cd = await fbDb.collection(CUENTA_COLLECTION).doc(id).get();
+        const c = cd.exists && cd.data() ? cd.data() : null;
+        elegido = { id, name: pd.data().name || "", cuenta: c && c.uid ? { v: Number(c.v) || 0 } : null };
+        $("yoNombre").textContent = elegido.name;
+        $("yoConClave").style.display = elegido.cuenta ? "" : "none";
+        $("yoOlvide").style.display = elegido.cuenta ? "" : "none";
+        $("yoClave").value = "";
+        $("yoMsg2").textContent = "";
+        $("yoSi").textContent = elegido.cuenta ? "Entrar" : "Sí, soy yo";
+        $("yoSi").disabled = false;
+        $("yoPaso1").style.display = "none"; $("yoPaso2").style.display = "";
+        if (elegido.cuenta) setTimeout(() => $("yoClave").focus(), 50);
+      } catch (e) {
+        console.warn("Legajo:", e);
+        msg.textContent = "No se pudo buscar. Revisá la conexión y probá de nuevo.";
+      } finally { $("yoBuscar").disabled = false; }
+    }
+    async function confirmarLegajo() {
+      if (!elegido) return;
+      const msg = $("yoMsg2"), si = $("yoSi");
+      if (elegido.cuenta) return entrarConClave();
+      si.disabled = true; msg.textContent = "";
+      const u = fbAuth.currentUser;
+      try {
+        const legRef = fbDb.collection(LEG_COLLECTION).doc(elegido.id);
+        const leg = await legRef.get();
+        if (leg.exists && leg.data() && leg.data().uid && leg.data().uid !== u.uid) {
+          msg.textContent = "Ese legajo ya está registrado en otro celular. Pedile al administrador que lo libere.";
+          si.disabled = false; return;
+        }
+        if (!leg.exists) await legRef.set({ uid: u.uid, t: Date.now() });
+        await fbDb.collection(YO_COLLECTION).doc(u.uid).set({ id: elegido.id, t: Date.now() });
+      } catch (e) {
+        console.warn("Registro:", e);
+        msg.textContent = "No se pudo registrar. Revisá la conexión y probá de nuevo.";
+        si.disabled = false; return;
+      }
+      $("yoOverlay").classList.remove("open");
+      toast("Hola, " + nombreLindo(elegido.name) + ".");
+      revisarRegistro(u);
+    }
+    async function entrarConClave() {
+      const msg = $("yoMsg2"), si = $("yoSi");
+      const pin = $("yoClave").value.trim();
+      if (!/^\d{4}$/.test(pin)) { msg.textContent = "Escribí tu clave de 4 números."; return; }
+      si.disabled = true; si.textContent = "Entrando…"; msg.textContent = "";
+      try {
+        await fbAuth.signInWithEmailAndPassword(cuentaEmail(elegido.id, elegido.cuenta.v), cuentaPw(elegido.id, pin));
+      } catch (err) {
+        const code = (err && err.code) || "";
+        msg.textContent = code === "auth/too-many-requests" ? "Probaste muchas veces. Esperá unos minutos y probá de nuevo."
+          : code === "auth/network-request-failed" ? "No hay conexión. Probá de nuevo en un rato."
+          : "La clave no es esa. Probá de nuevo.";
+        $("yoClave").value = "";
+        si.disabled = false; si.textContent = "Entrar";
+        return;
+      }
+      si.disabled = false; si.textContent = "Entrar";
+      $("yoOverlay").classList.remove("open");
+      toast("Hola, " + nombreLindo(elegido.name) + ". Entraste con tu clave.");
+      // onAuthStateChanged revisa el registro con la cuenta nueva
+    }
+
+    // ---- Clave (obligatoria la primera vez) ----
+    function revisarClave(u, id) {
+      if (esCuentaClave(u)) {
+        // Ya tiene clave: deja anotado que ese legajo tiene cuenta (por si no se pudo al elegirla)
+        const ref = fbDb.collection(CUENTA_COLLECTION).doc(id);
+        const m = String(u.email || "").match(/-(\d+)@/);
+        ref.get().then(d => {
+          if (d.exists && d.data() && d.data().uid === u.uid) return;
+          return ref.set({ uid: u.uid, v: m ? Number(m[1]) : 0, t: Date.now() });
+        }).catch(() => {});
+        return;
+      }
+      if (!u.isAnonymous || typeof u.linkWithCredential !== "function") return;
+      let nom = "";
+      const yo = people.find(p => p.id === id);
+      if (yo) nom = yo.name;
+      $("claveIntro").innerHTML = (nom ? "Hola, <b>" + nombreLindo(nom).replace(/</g, "&lt;") + "</b>. " : "") +
+        "Elegí una clave de <b>4 números</b> que solo sepas vos.<br><br>" +
+        "La vas a necesitar si entrás desde otro celular o la computadora, o si el teléfono te borra los datos: ponés tu legajo y esta clave, y listo.";
+      $("clave1").value = ""; $("clave2").value = ""; $("claveMsg").textContent = "";
+      $("claveOk").disabled = false;
+      $("claveOverlay").classList.add("open");
+    }
+    async function guardarClave() {
+      const msg = $("claveMsg"), ok = $("claveOk");
+      const n1 = $("clave1").value.trim(), n2 = $("clave2").value.trim();
+      if (!/^\d{4}$/.test(n1)) { msg.textContent = "La clave tiene que ser de 4 números."; return; }
+      if (n1 !== n2) { msg.textContent = "Las dos claves no son iguales."; $("clave2").value = ""; return; }
+      const u = fbAuth.currentUser, leg = String(miLegajo || "");
+      if (!u || !leg || !u.isAnonymous) { $("claveOverlay").classList.remove("open"); return; }
+      ok.disabled = true; msg.textContent = "";
+      // Número de cuenta: si el legajo ya tuvo clave (y el admin lo liberó), va el siguiente
+      let v = 0;
+      try { const c = await fbDb.collection(CUENTA_COLLECTION).doc(leg).get(); if (c.exists && c.data()) v = Number(c.data().v) || 0; } catch (e) {}
+      let listo = false;
+      for (let i = 0; i < 15 && !listo; i++) {
+        try {
+          await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(cuentaEmail(leg, v), cuentaPw(leg, n1)));
+          listo = true;
+        } catch (err) {
+          const code = (err && err.code) || "";
+          if (code === "auth/email-already-in-use" || code === "auth/credential-already-in-use") { v++; continue; }
+          msg.textContent = code === "auth/too-many-requests" ? "Probaste muchas veces. Esperá unos minutos y probá de nuevo."
+            : code === "auth/operation-not-allowed" ? "Falta activar las claves en Firebase. Avisale al administrador."
+            : "No se pudo guardar. Revisá la conexión y probá de nuevo.";
+          ok.disabled = false;
+          return;
+        }
+      }
+      if (!listo) { msg.textContent = "No se pudo guardar. Avisale al administrador."; ok.disabled = false; return; }
+      try { await fbDb.collection(CUENTA_COLLECTION).doc(leg).set({ uid: u.uid, v, t: Date.now() }); } catch (e) { console.warn("Cuenta:", e); }
+      $("claveOverlay").classList.remove("open");
+      toast("Listo, tu clave quedó guardada.");
+    }
+
+    // ---- Admin (cuenta de Google) ----
+    // El admin lo decide Firebase con sus reglas: solo él puede ver la lista de cuentas.
+    async function esAdminFb() {
+      try { await fbDb.collection(CUENTA_COLLECTION).get(); return true; } catch (e) { return false; }
+    }
+    function fbBotonUsuario() {
+      const u = fbAuth.currentUser;
+      if (currentUser === "ADMIN" || (u && !esCelular(u))) {
+        if (confirm("¿Cerrar sesión de admin?")) fbAuth.signOut();
+        return;
+      }
+      if (!registroOk) { if (confirm("¿Entrar como administrador (con Google)?")) entrarGoogle(); else abrirYo(); return; }
+      const nom = (people.find(p => p.id === miLegajo) || {}).name || "";
+      if (confirm((nom ? nom + " (" + miLegajo + ")" : "Legajo " + miLegajo) + "\n\n¿Entrar como administrador (con Google)?")) entrarGoogle();
+    }
+    function entrarGoogle() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try { sessionStorage.setItem("probandoGoogle", "1"); } catch (e) {}
+      fbAuth.signInWithPopup(provider).catch(err => {
+        const code = (err && err.code) || "";
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
+        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") { fbAuth.signInWithRedirect(provider); return; }
+        alert("No se pudo entrar con Google (" + code + ").");
+      });
+    }
+    function limpioParaFb(x) { return JSON.parse(JSON.stringify(x)); }
+    function guardarPadron(lista) {
+      const batch = fbDb.batch();
+      let n = 0;
+      (lista || []).forEach(p => {
+        if (!p || !p.id || !/^\d+$/.test(String(p.id))) return;
+        batch.set(fbDb.collection(PADRON_COLLECTION).doc(String(p.id)), { name: String(p.name || ""), t: Date.now() }, { merge: true });
+        n++;
+      });
+      return n ? batch.commit() : Promise.resolve();
+    }
+    async function publicarMes(data) {
+      const mes = String(data.mes || currentMes);
+      const lista = normalizePeople(data.people).map(p => ({ id: p.id, name: p.name, codes: p.codes }));
+      const prev = MES_DATA[mes];
+      const doc = limpioParaFb(Object.assign({}, data, {
+        mes,
+        version: Date.now(),
+        people: lista,
+        // La "inicial" del mes es la primera versión publicada: no se pisa al volver a publicar
+        inicial: prev && Array.isArray(prev.inicial) && prev.inicial.length ? prev.inicial
+          : Array.isArray(data.inicial) && data.inicial.length ? data.inicial
+          : lista.map(p => ({ id: p.id, name: p.name, codes: p.codes.slice() }))
+      }));
+      await fbDb.collection(TURNOS_COLLECTION).doc(mes).set(doc);
+      await guardarPadron(lista);
+      return mes;
+    }
+    $("btnPublish").addEventListener("click", async () => {
+      if (currentUser !== "ADMIN" || !people.length) return;
+      if (!confirm("¿Publicar " + MES_ABR[MES.m - 1] + " " + MES.y + " para todos?")) return;
+      const btn = $("btnPublish");
+      btn.disabled = true; btn.textContent = "Publicando…";
+      try {
+        const data = currentJson();
+        await publicarMes(data);
+        editsMap = {};
+        try { localStorage.removeItem(editsKey(data.mes)); } catch (e) {}
+        toast("Listo: " + MES_ABR[MES.m - 1] + " " + MES.y + " publicado.");
+      } catch (err) {
+        console.warn("Publicar:", err);
+        alert(err && err.code === "permission-denied" ? "Firebase no deja publicar: revisá las reglas." : "No se pudo publicar. Probá de nuevo.");
+      }
+      btn.disabled = false; btn.textContent = "⬆ Publicar";
+    });
+    // Una sola vez: pasa a Firebase los meses que estaban en GitHub / en la página
+    let migrando = false, migrado = false;
+    async function migrarLegado() {
+      if (migrando || migrado || currentUser !== "ADMIN" || !turnosListos) return;
+      migrando = true;
+      try {
+        const cands = candidateMeses();
+        let n = 0;
+        for (const k of cands) {
+          if (MES_DATA[k]) continue;
+          const src = (await fetchMes(k)) || (SEED_BY_MES[k] ? { mes: k, grupo1: SPLIT_BY_MES[k], people: SEED_BY_MES[k] } : null);
+          if (!src || !Array.isArray(src.people) || !src.people.length) continue;
+          const data = Object.assign({}, src, { mes: k });
+          if (!data.grupo1 && SPLIT_BY_MES[k]) data.grupo1 = SPLIT_BY_MES[k];
+          if (SEED_BY_MES[k]) data.inicial = normalizePeople(SEED_BY_MES[k]);
+          await publicarMes(data);
+          n++;
+        }
+        // El padrón con la gente de todos los meses que ya estaban en Firebase
+        for (const k of Object.keys(MES_DATA)) await guardarPadron(MES_DATA[k].people);
+        migrado = true;
+        if (n) toast("Listo: los meses quedaron guardados en Firebase.");
+      } catch (err) {
+        console.warn("Migración:", err);
+        toast(err && err.code === "permission-denied" ? "Firebase no deja guardar los meses: faltan las reglas." : "No se pudieron guardar los meses en Firebase.");
+      }
+      migrando = false;
+    }
+    // Celulares registrados: el admin libera un legajo (por ejemplo, si alguien se olvidó la clave)
+    async function abrirCelulares() {
+      const box = $("celList");
+      box.textContent = "Cargando…";
+      $("celOverlay").classList.add("open");
+      try {
+        const [legs, cuentas, padron] = await Promise.all([
+          fbDb.collection(LEG_COLLECTION).get(), fbDb.collection(CUENTA_COLLECTION).get(), fbDb.collection(PADRON_COLLECTION).get()]);
+        const conClave = {}, nombres = {};
+        cuentas.forEach(d => { if (d.data() && d.data().uid) conClave[d.id] = d.data().uid; });
+        padron.forEach(d => { nombres[d.id] = (d.data() || {}).name || ""; });
+        const filas = [];
+        legs.forEach(d => filas.push({ id: d.id, uid: (d.data() || {}).uid, t: (d.data() || {}).t || 0 }));
+        filas.sort((a, b) => String(nombres[a.id] || a.id).localeCompare(String(nombres[b.id] || b.id)));
+        box.innerHTML = "";
+        if (!filas.length) { box.textContent = "Todavía no se registró nadie."; return; }
+        filas.forEach(f => {
+          const row = document.createElement("div");
+          row.className = "cel-row";
+          const n = document.createElement("div");
+          n.className = "cel-n";
+          n.innerHTML = "<b></b><small></small>";
+          n.querySelector("b").textContent = (nombres[f.id] || "?") + " (" + f.id + ")";
+          n.querySelector("small").textContent = (conClave[f.id] === f.uid ? "Con clave" : "Sin clave") +
+            (f.t ? " · desde " + new Date(f.t).toLocaleDateString("es-AR") : "");
+          const b = document.createElement("button");
+          b.type = "button"; b.textContent = "Liberar";
+          b.addEventListener("click", () => liberarLegajo(f, nombres[f.id] || f.id));
+          row.appendChild(n); row.appendChild(b);
+          box.appendChild(row);
+        });
+      } catch (err) {
+        console.warn("Celulares:", err);
+        box.textContent = "No se pudo cargar la lista.";
+      }
+    }
+    async function liberarLegajo(f, nombre) {
+      if (!confirm("¿Liberar el legajo de " + nombre + "?\n\nSe sale de todos sus aparatos y tiene que volver a registrarse y elegir una clave nueva.")) return;
+      try {
+        const cRef = fbDb.collection(CUENTA_COLLECTION).doc(f.id);
+        const c = await cRef.get();
+        const v = c.exists && c.data() ? Number(c.data().v) || 0 : 0;
+        if (f.uid) await fbDb.collection(YO_COLLECTION).doc(f.uid).delete();
+        await fbDb.collection(LEG_COLLECTION).doc(f.id).delete();
+        // La cuenta vieja no se puede borrar desde acá: la próxima clave usa el número siguiente
+        await cRef.set({ v: c.exists && c.data() && c.data().uid ? v + 1 : v, t: Date.now() });
+        toast("Listo: " + nombre + " puede volver a registrarse.");
+      } catch (err) {
+        console.warn("Liberar:", err);
+        alert("No se pudo liberar. Probá de nuevo.");
+      }
+      abrirCelulares();
+    }
+
+    // ---- Arranque ----
+    function fbIniciar() {
+      document.body.classList.add("fb-on");
+      people = []; renderGroups(); fillMonthSelect(); actualizarSinDatos();
+      fbAuth.onAuthStateChanged(async u => {
+        if (!u) { registroOk = false; stopTurnos(); fbAuth.signInAnonymously().catch(() => {}); return; }
+        if (!esCelular(u)) {
+          // Cuenta de Google: solo sirve si es el admin
+          const admin = await esAdminFb();
+          if (fbAuth.currentUser !== u) return;
+          if (!admin) {
+            if (sessionStorage.getItem("probandoGoogle")) alert("La cuenta " + (u.email || "") + " no tiene permiso de administrador.");
+            sessionStorage.removeItem("probandoGoogle");
+            fbAuth.signOut();
+            return;
+          }
+          sessionStorage.removeItem("probandoGoogle");
+          currentUser = "ADMIN"; setAdminUI();
+          $("yoOverlay").classList.remove("open"); $("claveOverlay").classList.remove("open");
+          startTurnos(); actualizarSinDatos();
+          return;
+        }
+        if (currentUser === "ADMIN") {
+          currentUser = "";
+          if (viewMode !== "actual") { viewMode = "actual"; btnOriginalView.textContent = "A"; btnOriginalView.title = "Actual (editable)"; btnOriginalView.style.background = "#7c3aed"; }
+          setAdminUI();
+          stopTurnos();
+        }
+        revisarRegistro(u);
+      });
+    }
+    if (FB_ON) {
+      $("sinDatosYo").addEventListener("click", abrirYo);
+      $("yoBuscar").addEventListener("click", buscarLegajo);
+      $("yoLegajo").addEventListener("keydown", e => { if (e.key === "Enter") buscarLegajo(); });
+      $("yoSi").addEventListener("click", confirmarLegajo);
+      $("yoClave").addEventListener("keydown", e => { if (e.key === "Enter") confirmarLegajo(); });
+      $("yoNo").addEventListener("click", abrirYo);
+      $("yoCerrar").addEventListener("click", () => $("yoOverlay").classList.remove("open"));
+      $("yoOlvide").addEventListener("click", () => {
+        $("yoMsg2").textContent = "Pedile al administrador que libere tu legajo. Después volvés a entrar y elegís una clave nueva.";
+      });
+      $("claveOk").addEventListener("click", guardarClave);
+      $("clave2").addEventListener("keydown", e => { if (e.key === "Enter") guardarClave(); });
+      $("btnCelulares").addEventListener("click", abrirCelulares);
+      $("celCerrar").addEventListener("click", () => $("celOverlay").classList.remove("open"));
+    }
 </script>
 </body>
 </html>
