@@ -741,6 +741,8 @@
       box-sizing: border-box;
     }
     /* iPhone nuevo: pone un difuminado ("nube") debajo de la hora; el encabezado baja para que no tape los botones */
+    /* Sin título arriba (a pedido): el mes ya se ve en el selector */
+    header h1 { display: none !important; }
     body.ios-nube header { padding-top: calc(max(12px, env(safe-area-inset-top, 0px)) + 44px) !important; }
     .topbar {
       display: flex;
