@@ -735,7 +735,13 @@
       margin: 0 auto;
       flex: 0 0 auto;
       width: 100%;
+      /* Aire arriba y abajo de los títulos, como en jefes (y respeta la muesca del celular) */
+      padding-top: max(12px, env(safe-area-inset-top, 0px)) !important;
+      padding-bottom: 6px;
+      box-sizing: border-box;
     }
+    /* iPhone nuevo: pone un difuminado ("nube") debajo de la hora; el encabezado baja para que no tape los botones */
+    body.ios-nube header { padding-top: calc(max(12px, env(safe-area-inset-top, 0px)) + 44px) !important; }
     .topbar {
       display: flex;
       justify-content: center;
@@ -825,6 +831,8 @@
       .scroll-pad { height: 70vh; }
     }
     body.day-view .scroll-pad { display: none; }
+    /* Sin espacio extra abajo, como en jefes: el scroll termina cuando la última fila queda al pie de la pantalla */
+    .scroll-pad, body .scroll-pad { height: 18px !important; }
     thead th {
       position: sticky;
       top: 0;
@@ -1121,7 +1129,7 @@
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 60px;
+      padding-bottom: 0;
     }
     .day-pane { flex: none; width: 100%; max-width: var(--dia-ancho-lista); }
     body.day-view .day-table th.day-only,
@@ -1231,6 +1239,11 @@
   </div>
 
   <script>
+    // iPhone: marca el cuerpo para dejar lugar a la "nube" de arriba (igual que en jefes)
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+        (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1)) {
+      document.body.classList.add("ios-nube");
+    }
     // ========== MES ACTUAL (septiembre, octubre, ...) ==========
     // El archivo de cada mes se llama <mes>-<año>.json (septiembre-2026.json, octubre-2026.json, ...)
     const MES_NOMBRES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
