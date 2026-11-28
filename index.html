@@ -1414,7 +1414,14 @@
     // ========== FIREBASE (proyecto propio de máquinas) ==========
     // Bloque "firebaseConfig" del proyecto (Configuración del proyecto → Tus apps → Web).
     // Si queda en null, la app funciona como antes (JSON de GitHub).
-    const FIREBASE_CONFIG = window.__FB_CONFIG_PRUEBA || null;
+    const FIREBASE_CONFIG = window.__FB_CONFIG_PRUEBA || {
+      apiKey: "AIzaSyDAT5xhTCkuIP4Pr6giO00pGhqhH2oJGyE",
+      authDomain: "maquinas-428c8.firebaseapp.com",
+      projectId: "maquinas-428c8",
+      storageBucket: "maquinas-428c8.firebasestorage.app",
+      messagingSenderId: "966824844823",
+      appId: "1:966824844823:web:a94a69a60aeac92f124652"
+    };
     let fbReady = false, fbDb = null, fbAuth = null;
     try {
       if (FIREBASE_CONFIG && window.firebase) {
