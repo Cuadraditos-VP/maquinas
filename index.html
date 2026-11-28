@@ -1773,8 +1773,8 @@
         const pane2 = dayBody2.closest(".day-pane");
         if (pane2) pane2.style.display = daySortByShift ? "none" : "";
         if (!daySortByShift) {
-          fillDayHead(dayHead1, "Grupo 1");
-          fillDayHead(dayHead2, "Grupo 2");
+          fillDayHead(dayHead1, "Inspectores");
+          fillDayHead(dayHead2, "Asistentes");
           people.forEach((p, pi) => {
             const row = buildRow(p, pi);
             if (pi < GROUP_SPLIT) dayBody1.appendChild(row);
@@ -1846,7 +1846,7 @@
     function renderDayHead() {
       ["dayHeadRow", "dayHeadRow2"].forEach((rowId, gi) => {
         const row = document.getElementById(rowId);
-        row.innerHTML = '<th class="sticky-col grp-label">GRUPO ' + (gi + 1) + '</th><th class="sticky-col-2"></th>';
+        row.innerHTML = '<th class="sticky-col grp-label">' + ["INSPECTORES", "ASISTENTES"][gi] + '</th><th class="sticky-col-2"></th>';
         for (let d = 0; d < DAYS; d++) {
           const wd = (MES.startWd + d) % 7;
           const th = document.createElement("th");
