@@ -1254,8 +1254,8 @@
         <button type="button" id="btnUser" class="user-btn" title="Usuario" aria-label="Usuario">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg>
         </button>
-        <button id="btnOriginalView" class="view-original-btn" title="Actual">A</button>
-        <button type="button" id="btnToggleNames" class="names-toggle-btn" title="Ocultar nombres">N</button>
+        <button id="btnOriginalView" class="view-original-btn admin-only" title="Actual">A</button>
+        <button type="button" id="btnToggleNames" class="names-toggle-btn admin-only" title="Ocultar nombres">N</button>
         <select id="monthSelect" class="month-select" title="Mes" aria-label="Mes" style="display:none"></select>
         <h1><span class="title-full" id="titleFull">PROGRAMACIÓN MÁQUINAS</span><span class="title-short" id="titleShort"></span></h1>
         <button type="button" id="btnExportJson" class="json-btn admin-only" title="Exportar JSON">↓ JSON</button>
@@ -2011,6 +2011,7 @@
     let currentUser = sessionStorage.getItem("maqUser") || "";
     function setAdminUI() {
       document.body.classList.toggle("is-admin", currentUser === "ADMIN");
+      if (window.__applyNames) window.__applyNames();
       document.getElementById("btnUser").title = currentUser === "ADMIN" ? "Admin (salir)" : "Usuario";
     }
     setAdminUI();
@@ -2020,7 +2021,7 @@
         if (confirm("¿Cerrar sesión de admin?")) {
           currentUser = "";
           sessionStorage.removeItem("maqUser");
-          if (viewMode === "inicial") {
+          if (viewMode !== "actual") {
             viewMode = "actual";
             btnOriginalView.textContent = "A";
             btnOriginalView.title = "Actual (editable)";
@@ -2314,7 +2315,8 @@
     let namesHidden = false;
     try { namesHidden = localStorage.getItem("maqHideNames") === "1"; } catch (e) {}
     function applyNamesHidden() {
-      document.body.classList.toggle("names-hidden", namesHidden);
+      // Como en jefes: los usuarios comunes no tienen el botón N/L y siempre ven los nombres
+      document.body.classList.toggle("names-hidden", namesHidden && currentUser === "ADMIN");
       if (btnToggleNames) {
         btnToggleNames.textContent = namesHidden ? "L" : "N";
         btnToggleNames.title = namesHidden ? "Mostrar nombres" : "Ocultar nombres";
@@ -2322,6 +2324,7 @@
       }
     }
     applyNamesHidden();
+    window.__applyNames = applyNamesHidden;
     if (btnToggleNames) {
       btnToggleNames.addEventListener("click", () => {
         namesHidden = !namesHidden;
