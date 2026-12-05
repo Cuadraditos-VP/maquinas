@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#464646"/>
+  <!-- palanca -->
+  <rect x="392" y="236" width="26" height="34" rx="6" fill="#9ca3af" stroke="#111" stroke-width="5"/>
+  <path d="M405 240 L405 150" stroke="#d1d5db" stroke-width="14" stroke-linecap="round"/>
+  <path d="M405 240 L405 150" stroke="#111" stroke-width="22" stroke-linecap="round" opacity="0.25"/>
+  <path d="M405 240 L405 150" stroke="#d1d5db" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="405" cy="140" r="24" fill="#dc2626" stroke="#111" stroke-width="5"/>
+  <circle cx="397" cy="132" r="7" fill="#fca5a5"/>
+  <!-- gabinete -->
+  <rect x="96" y="150" width="300" height="270" rx="26" fill="#b91c1c" stroke="#111" stroke-width="6"/>
+  <!-- cartel de arriba -->
+  <path d="M120 150 Q246 70 372 150 Z" fill="#ea580c" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="200" cy="130" r="7" fill="#fff7ed"/><circle cx="246" cy="118" r="7" fill="#fff7ed"/><circle cx="292" cy="130" r="7" fill="#fff7ed"/>
+  <!-- ventana con los rodillos -->
+  <rect x="122" y="182" width="248" height="124" rx="14" fill="#111"/>
+  <rect x="132" y="192" width="70" height="104" rx="8" fill="#fff"/>
+  <rect x="211" y="192" width="70" height="104" rx="8" fill="#fff"/>
+  <rect x="290" y="192" width="70" height="104" rx="8" fill="#fff"/>
+  <g font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="84" fill="#dc2626" text-anchor="middle" stroke="#111" stroke-width="3">
+    <text x="167" y="274">7</text><text x="246" y="274">7</text><text x="325" y="274">7</text>
+  </g>
+  <!-- bandeja -->
+  <rect x="146" y="340" width="200" height="46" rx="10" fill="#111"/>
+  <rect x="160" y="352" width="172" height="10" rx="5" fill="#fbbf24"/>
+</svg>
