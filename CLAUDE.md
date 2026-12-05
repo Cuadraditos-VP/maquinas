@@ -37,6 +37,11 @@ franco ofrecido y que no haya errores de JavaScript. Si agregás algo importante
 prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo que se detecta solo del `index.html`).
 
 ## Conceptos de la app
+- **Período de prueba** (a pedido de Guillermo, 5/12/2026, solo en máquinas): por ahora solo entra el legajo **60736 (Elola)**
+  y el admin (`SOLO_LEGAJOS`; vacío = entran todos). Otro legajo en "¿Quién sos?" o un código de invitación → "la app está en prueba"
+  (`MSG_SOLO_PRUEBA`); los aparatos ya registrados con otro legajo (o invitados) quedan tapados por el cartel `#soloPrueba`
+  (con "Entrar como administrador" donde ya se entró como admin), no leen los turnos (`habilitado`) ni reservan su legajo.
+  Es solo en la app (las reglas de Firebase no cambiaron). Las pruebas lo apagan (`__TODOS_ENTRAN`, salvo `opts.soloPrueba`).
 - **Datos protegidos**: los turnos (nombres, legajos, licencias) están en Firebase y solo los leen
   los celulares registrados y el admin (lo mismo `pedidos_*` y `propios_*`). Quien no se registró
   ve un cartel y "¿Quién sos?". Registrado = su doc en `yo_maquinas` apunta a un legajo reservado a su

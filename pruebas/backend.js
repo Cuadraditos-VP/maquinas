@@ -219,6 +219,8 @@ module.exports = function crearBackend(app, turnosColl) {
     await pg.exposeBinding("__fbState", () => JSON.stringify(st));
     await pg.exposeBinding("__fbCanRead", (_, coll, id, u, e, filtro) => puedeLeer(coll, id, u || uid, u ? e : (email || null), filtro));
     await pg.exposeBinding("__fbAuth", (_, j) => auth(j));
+    // Si la app está en período de prueba (solo algunos legajos), las pruebas la abren para todos salvo opts.soloPrueba
+    if (!o.soloPrueba) await pg.addInitScript(() => { window.__TODOS_ENTRAN = true; });
     await pg.addInitScript(([u, e, c]) => { window.__UID = u; window.__EMAIL = e; if (c) window.__CUENTAS = true; }, [uid, email || null, !!o.cuentas]);
     // "Hoy" fijo antes del mes de prueba, así los pedidos no quedan vencidos según la fecha real
     const h = new Date(); await pg.addInitScript(t => { window.__HOY = t; }, new Date(h.getFullYear(), h.getMonth(), 0, 12).getTime()); // "hoy" = el día antes del mes de prueba (todo el mes se puede cambiar)
