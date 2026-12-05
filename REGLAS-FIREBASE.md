@@ -207,11 +207,29 @@ service cloud.firestore {
         && request.resource.data.txt.size() <= 1000;
     }
 
+    // De la División desde la etapa 2 (sin etapa = 3): lee y contesta los mensajes a la División
+    function esDivisionMensajes() {
+      return esDivision()
+        && get(/databases/$(database)/documents/division_maquinas/$(string(get(yoPath()).data.get('id', '-')))).data.get('etapa', 3) >= 2;
+    }
     // Charlas entre compañeros: las leen solo los dos (ni el admin). Cada uno manda a su nombre.
     match /chats_maquinas/{id} {
       allow read: if registrado()
         && (resource.data.de == string(get(yoPath()).data.get('id', '-'))
             || resource.data.para == string(get(yoPath()).data.get('id', '-')));
+      // Mensajes a la División (para/de "division"): los leen los de la División desde la etapa 2 (el admin no)
+      allow read: if esDivisionMensajes()
+        && (resource.data.para == 'division' || resource.data.de == 'division');
+      // La División contesta como "División" (en por, el legajo de quién fue)
+      allow create: if esDivisionMensajes()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.de == 'division'
+        && request.resource.data.por == string(get(yoPath()).data.get('id', '-'))
+        && request.resource.data.para is string
+        && request.resource.data.para != 'division'
+        && request.resource.data.keys().hasOnly(['de', 'deName', 'por', 'porName', 'para', 'paraName', 'uid', 'txt', 't', 'mes'])
+        && request.resource.data.txt is string
+        && request.resource.data.txt.size() <= 1000;
       allow create: if registrado()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.de == string(get(yoPath()).data.get('id', '-'))
