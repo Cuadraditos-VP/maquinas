@@ -61,6 +61,18 @@ function chequear(nombre, cond, detalle) {
     const malo = await P.evaluate(() => ({ msg: document.getElementById("yoLegajoMsg").textContent, leg: miLegajo,
       conf: document.getElementById("yoLegajoConf").classList.contains("show") }));
     chequear("un legajo que no existe no lo registra", /No encontramos/.test(malo.msg) && !malo.leg && !malo.conf, malo);
+    // Período de prueba (solo algunos legajos): los demás no entran
+    if (/const SOLO_LEGAJOS = [^;]*\["\d/.test(html)) {
+      const SP = await be.celular(browser, URL, "uSP1", null, errores, { soloPrueba: true });
+      await SP.fill("#yoLegajo", DE_PRUEBA[0]); await SP.click("#yoLegajoBtn"); await wait(800);
+      const sp = await SP.evaluate(() => ({ msg: document.getElementById("yoLegajoMsg").textContent, leg: miLegajo,
+        conf: document.getElementById("yoLegajoConf").classList.contains("show") }));
+      chequear("en período de prueba, un legajo no habilitado no se puede registrar", /en prueba/.test(sp.msg) && !sp.leg && !sp.conf, sp);
+      await SP.evaluate(([k, v]) => localStorage.setItem(k, v), [YOKEY, DE_PRUEBA[1]]); await SP.reload(); await wait(2500);
+      const sp2 = await SP.evaluate(() => ({ cartel: document.getElementById("soloPrueba").classList.contains("show"), meses: Object.keys(FB_MESES).length }));
+      chequear("en período de prueba, un celular ya registrado con otro legajo queda tapado y no lee los turnos", sp2.cartel && !sp2.meses && !(await veDatos(SP)), sp2);
+      await SP.close();
+    }
     const idP = DE_PRUEBA[DE_PRUEBA.length - 1];
     let dialogos = 0; const contar = () => dialogos++; P.on("dialog", contar);
     await P.fill("#yoLegajo", idP); await P.click("#yoLegajoBtn"); await wait(800);

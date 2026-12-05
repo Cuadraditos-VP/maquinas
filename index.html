@@ -1737,6 +1737,12 @@
     #claveOverlay .op-intro b { color: #0f172a; }
     #claveMsg { min-height: 1.1em; margin: 6px 0 2px; font-size: 0.8rem; font-weight: 600; color: #b91c1c; }
     #claveOk { width: 100%; }
+    #soloPrueba { display: none; position: fixed; inset: 0; z-index: 5000; background: #f1f5f9; align-items: center; justify-content: center; padding: 20px; }
+    #soloPrueba.show { display: flex; }
+    #soloPrueba .sp-box { max-width: 380px; padding: 22px 18px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; text-align: center; color: #334155; font-size: 0.95rem; font-weight: 600; line-height: 1.4; }
+    #soloPrueba .sp-tit { font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; color: #0f172a; }
+    #soloPrueba button { display: none; margin-top: 14px; padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; }
+    body.fue-admin #soloPrueba button { display: inline-block; }
     #sinDatos { display: none; margin: 24px auto; max-width: 420px; padding: 18px 16px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center; color: #334155; font-size: 0.9rem; font-weight: 600; }
     #sinDatos.show { display: block; }
     body.sin-datos .group, body.sin-datos #groupCards, body.sin-datos .day-split { display: none !important; }
@@ -1855,6 +1861,9 @@
       <div id="bancoDia"></div>
     </div>
     </div>
+    <div id="soloPrueba"><div class="sp-box"><div class="sp-tit">App en prueba</div>
+      <div>Por ahora la app está habilitada solo para pruebas. Te vamos a avisar cuando esté lista para todos.</div>
+      <button type="button" id="soloPruebaAdmin">Entrar como administrador</button></div></div>
     <div id="sinDatos"><div id="sinDatosTxt"></div><button type="button" id="sinDatosYo">¿Quién sos?</button></div>
     <div id="dayFilterBar">
       <span id="dayFilterLabel">Sólo un día</span>
@@ -2410,6 +2419,19 @@
     let PED_CODES = [];
     const pedidosDocs = {};   // docId -> datos
     let miLegajo = "";
+    // Período de prueba (a pedido de Guillermo, 5/12): solo estos legajos pueden entrar (además del admin).
+    // Vacío = entran todos como siempre.
+    const SOLO_LEGAJOS = window.__TODOS_ENTRAN ? [] : ["60736"]; // las pruebas lo apagan con __TODOS_ENTRAN
+    function legajoPermitido(id) { return !SOLO_LEGAJOS.length || SOLO_LEGAJOS.includes(String(id || "")); }
+    function bloqueadoPrueba() { return SOLO_LEGAJOS.length > 0 && currentUser !== "ADMIN" && !legajoPermitido(miLegajo); }
+    // Cartel que tapa todo en los aparatos ya registrados con otro legajo (o invitados)
+    function revisarSoloPrueba() {
+      const box = document.getElementById("soloPrueba");
+      if (!box) return;
+      const tapar = bloqueadoPrueba() && !!miLegajo;
+      box.classList.toggle("show", tapar);
+      document.body.classList.toggle("solo-prueba", tapar);
+    }
     try { miLegajo = localStorage.getItem("maqYo") || ""; } catch (e) {}
     // Los externos fijos de antes ("ext-...") ahora entran con invitación
     if (/^ext-/.test(miLegajo)) { miLegajo = ""; try { localStorage.removeItem("maqYo"); } catch (e) {} }
@@ -3132,6 +3154,7 @@
       try { applyNamesHidden(); } catch (e) {}
       try { updatePedidosBar(); } catch (e) {}
       try { revisarOperador(); } catch (e) {}
+      try { revisarSoloPrueba(); } catch (e) {}
     }
     setAdminUI();
     const loginOverlay = document.getElementById("loginOverlay");
@@ -3310,7 +3333,7 @@
     const PADRON_COLLECTION = "padron_maquinas";
     const FB_MESES = {};      // meses que ya vinieron de Firebase
     let turnosUnsub = null, turnosListos = false, registroOk = false, reintentoT = null, reintentos = 0;
-    function habilitado() { return currentUser === "ADMIN" || registroOk; }
+    function habilitado() { return currentUser === "ADMIN" || (registroOk && !bloqueadoPrueba()); }
     function startProtegidos() {
       if (!fbReady || !habilitado()) return;
       startTurnos();
@@ -3366,6 +3389,7 @@
     }
     // Cartel cuando no hay turnos para mostrar (sin registrarse, cargando o sin meses)
     function actualizarSinDatos() {
+      revisarSoloPrueba();
       const box = document.getElementById("sinDatos");
       if (!box) return;
       const vacio = !people.length;
@@ -5870,6 +5894,7 @@
     }
     // Reserva el nombre para este celular y lo deja registrado (true si quedó)
     async function elegirYo(id, name, ext) {
+      if (currentUser !== "ADMIN" && !legajoPermitido(id)) { showShareToast(MSG_SOLO_PRUEBA); return false; }
       // Los externos no tienen fila: no hace falta reservar el nombre
       const ok = ext ? true : await reservarLegajo(id, name);
       if (ok === null) return false;
@@ -5912,6 +5937,7 @@
       const p = people.find(x => String(x.id) === id);
       return p ? p.name : null;
     }
+    const MSG_SOLO_PRUEBA = "Por ahora la app está en prueba y todavía no está habilitada para tu legajo. Te vamos a avisar cuando esté lista.";
     async function buscarLegajo() {
       const inp = document.getElementById("yoLegajo");
       const msg = document.getElementById("yoLegajoMsg");
@@ -5926,6 +5952,7 @@
           btn.disabled = false;
           return;
         }
+        if (SOLO_LEGAJOS.length) { msg.textContent = MSG_SOLO_PRUEBA; return; }
         try { localStorage.setItem(INV_PEND_KEY, code); } catch (e) {}
         btn.disabled = true;
         msg.textContent = "";
@@ -5937,6 +5964,7 @@
       legajoElegido = null;
       document.getElementById("yoLegajoConf").classList.remove("show");
       if (!id) { msg.textContent = "Escribí tu número de legajo."; return; }
+      if (!legajoPermitido(id)) { msg.textContent = MSG_SOLO_PRUEBA; return; }
       btn.disabled = true;
       btn.textContent = "Buscando…";
       msg.textContent = "";
@@ -6059,6 +6087,7 @@
       document.getElementById("yoLegajoConf").classList.remove("show");
     });
     document.getElementById("sinDatosYo").addEventListener("click", () => openYo());
+    document.getElementById("soloPruebaAdmin").addEventListener("click", () => document.getElementById("btnUser").click());
     document.getElementById("yoSearch").addEventListener("input", renderYoList);
     document.getElementById("btnYo").addEventListener("click", openYo);
     document.getElementById("closeYo").addEventListener("click", () => yoOverlay.classList.remove("open"));
@@ -7970,7 +7999,7 @@
     }
     // Celulares que eligieron nombre antes del bloqueo: se reserva al abrir. Si ya lo tiene otro, se pierde.
     async function asegurarReserva() {
-      if (!miLegajo || !yoUid) return;
+      if (!miLegajo || !yoUid || bloqueadoPrueba()) return;
       const habilitar = listo => { if (listo) { registroOk = true; startProtegidos(); } };
       // Este celular ya estaba registrado: se habilita enseguida (sin internet se ve lo guardado;
       // con internet, Firebase igual controla y si el admin lo liberó se entera solo)
@@ -8212,7 +8241,7 @@
     let claveSaltear = false; // Firebase todavía no tiene activadas las claves: no se insiste hasta la próxima vez
     function revisarClave() {
       if (tengoClave()) { asegurarCuenta(); return; }
-      if (!fbReady || claveSaltear || currentUser === "ADMIN" || !registroOk) return;
+      if (!fbReady || claveSaltear || currentUser === "ADMIN" || !registroOk || bloqueadoPrueba()) return;
       const u = fbAuth.currentUser;
       if (!u || !u.isAnonymous || typeof u.linkWithCredential !== "function") return;
       if (!miLegajo || soyExterno() || !/^\d+$/.test(String(miLegajo))) return;
@@ -8998,6 +9027,7 @@
       let code = "";
       try { code = localStorage.getItem(INV_PEND_KEY) || ""; } catch (e) {}
       if (!code || !fbReady || !yoUid) return;
+      if (SOLO_LEGAJOS.length && currentUser !== "ADMIN") return;
       // En Safari de iPhone no se usa: se muestra el código para escribirlo en la app instalada
       if (!desdeCuadro && codigoPendienteIOS()) { openYo(); return; }
       try { localStorage.removeItem(INV_PEND_KEY); } catch (e) {}
