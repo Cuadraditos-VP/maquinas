@@ -168,7 +168,7 @@ prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo
   Van a `chats_*` (`de`, `deName`, `para`, `paraName`, `uid`, `txt`, `t`, `mes`); las leen **solo los dos, ni el admin** (a pedido de Guillermo).
   Avisan solo con el globito y vibrando en Android, no en Novedades. Leído = `localStorage` `<PROP_PREF>ChatVisto:<legajo|admin>`.
   **El 💬 de arriba está escondido por ahora** (a pedido de Guillermo, 3/12: "después vemos"; `MOSTRAR_CHATS_ARRIBA = false`). Las charlas siguen desde el ✉ del almanaque de cada compañero.
-  **El logo (la tragamonedas) hace de 💬** (a pedido de Guillermo, 4/12, igual que el chalequito de cajeros; `LOGO_CHATS`, `#logoChats`): tocarlo abre la lista
+  **El logo (el 7|7|7) hace de 💬** (a pedido de Guillermo, 4/12, igual que el chalequito de cajeros; `LOGO_CHATS`, `#logoChats`): tocarlo abre la lista
   (Administrador + charlas) y lleva el puntito rojo de no leídos. A la División no le aparece. Mantenerlo apretado 3 s sigue siendo la firma
   del autor (`dataset.largo`). **Sin el globito de la novedad** (a pedido de Guillermo; en cajeros sí, `novedadLogo`).
 - **Turno inicial en el cuadro del turno** (a pedido de Guillermo, 3/12): si el día tocado está cambiado respecto de la programación
@@ -329,8 +329,8 @@ prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo
   **13D es una licencia y DV no se cambia** (a pedido de Guillermo, 5/12): si vienen de lo oficial, como la LIC, nadie
   los cambia ni los pide (`NO_CAMBIABLES`, `noCambiable`, `esLicencia`); 13D se dibuja como bloque igual que la LIC
   pero con su texto. No se ofrecen como turno aceptado en un pedido.
-- Ícono y logo: una tragamonedas (a pedido de Guillermo, 4/12; `icons/icon.svg`, y de ahí los PNG con Playwright;
-  la versión `maskable` va achicada para que Android no la corte). Se instala también en la PC (Chrome/Edge: ⊕ en la barra).
+- Ícono y logo: la ventanita de la tragamonedas con 7|7|7 (a pedido de Guillermo, 5/12: la tragamonedas entera del 4/12 no se entendía en chiquito; `icons/icon.svg`, y de ahí los PNG con Playwright;
+  la versión `maskable` va achicada al 78% para que Android no la corte). Se instala también en la PC (Chrome/Edge: ⊕ en la barra).
   Días grises de diciembre 2026: 24, 25 y 31, igual que jefes (`DIAS_CERRADOS_BY_MES`). Sin el corte de noviembre de la vista D (`D_OCULTAR_VIEJO` vacío).
 
 ## Detalles técnicos útiles
