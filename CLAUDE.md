@@ -1,0 +1,348 @@
+# Programación Máquinas — notas para Claude
+
+App web (PWA) de la programación mensual de turnos de **máquinas** (inspectores y asistentes). Todo está en
+`index.html` (HTML + CSS + JS, sin build). Los turnos de cada mes están en Firebase (proyecto propio
+`maquinas-428c8`, colección `maquinas`, un doc por mes) y solo los ven los registrados; lo compartido en vivo va por Firebase.
+**Nunca subir datos de empleados al repo** (es público). Los `<mes>-<año>.json` y el PDF que quedaron son de antes:
+la app ya no los lee (los meses se suben con ↑ JSON del admin, directo a Firebase).
+
+## Regla de oro: hay dos apps gemelas
+Desde el 4/12/2026 (a pedido de Guillermo) Máquinas es una **copia de Jefes** (`Cuadraditos-VP/progjefes`), y Jefes
+tiene a su vez una gemela para cajeros (`Cuadraditos-VP/CAJEROS`). **Casi todo cambio va en las tres.** Si la sesión
+no tiene los otros repos, agregalos con `add_repo` y aplicá el mismo cambio. La referencia es Jefes; las diferencias
+reales están más abajo.
+
+## Cómo trabaja el dueño (Guillermo, admin)
+- Habla en español rioplatense y no es programador: respuestas cortas y claras, sin jerga.
+- Pide cambios por chat; se implementan, se prueban y se publican.
+- **Publicar** = commit en la rama de trabajo → PR → fusionar a `main`. Confirmar con
+  Guillermo antes de fusionar (suele alcanzar con que responda "dale"). GitHub Pages sirve
+  `main`; los celulares toman la versión nueva al abrir la app o con la recarga automática
+  cada 20 minutos.
+- **Cambios visuales dudosos**: mostrarle antes una captura (Playwright) y esperar su OK.
+- **Cambios que necesitan reglas nuevas de Firebase**: NO fusionar hasta que él las pegue.
+  Pedirle sus reglas actuales y devolvérselas completas con el bloque nuevo (prefiere no
+  editarlas él). Después se puede verificar desde afuera con la API REST (usuario anónimo).
+
+## Antes de publicar: correr las pruebas
+```
+node pruebas/correr.js
+```
+Abre varios "celulares" con un Firebase falso compartido (`pruebas/firebase-falso.js` +
+`pruebas/backend.js`, que aplica las mismas reglas de escritura y de **lectura** que Firebase,
+con un mes de gente inventada — nunca datos reales en las pruebas) y recorre: registro por legajo y
+datos protegidos, Cambios (pedido con varias opciones, respuestas, acuerdo, avisos), fila propia publicada vs.
+filas ajenas privadas, descarte del admin con aviso, que el admin publique turnos, celda del
+franco ofrecido y que no haya errores de JavaScript. Si agregás algo importante, sumale una
+prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo que se detecta solo del `index.html`).
+
+## Conceptos de la app
+- **Datos protegidos**: los turnos (nombres, legajos, licencias) están en Firebase y solo los leen
+  los celulares registrados y el admin (lo mismo `pedidos_*` y `propios_*`). Quien no se registró
+  ve un cartel y "¿Quién sos?". Registrado = su doc en `yo_maquinas` apunta a un legajo reservado a su
+  uid en `legajos_maquinas`, o a una invitación usada por su uid (`inv-<código>`).
+- **¿Quién sos?**: cada celular escribe su **legajo** una vez (`localStorage` `maqYo`); la app busca
+  el nombre en `padron_maquinas/{legajo}` (Firebase deja leer de a un legajo, no la lista) y lo
+  reserva en `legajos_maquinas` (un celular por legajo). Solo el admin lo puede cambiar (él ve la lista).
+- **Pedir que le pasen el legajo**: si un celular pierde su registro (Android o iPhone borraron los datos de
+  la página: es otra llave anónima de Firebase) y su legajo sigue reservado al celular viejo, en vez de quedar
+  trabado manda un pedido (su doc de `yo_*` con `pide: legajo`, sin `id`: no queda registrado; `pedirPaso`) y
+  espera mirando la reserva (`esperarPaso`). El admin lo ve arriba en Celulares (`pasosDocs`, `renderPasos`):
+  "Pasar a este celular" borra la reserva y el registro viejo, y el celular nuevo se reserva solo (`pasarLegajo`);
+  "No" borra el pedido. Al pasarlo se borra también el pedido (si no, reaparecía) y el admin lo ve en gris
+  "Ya se lo pasaste" (`localStorage` `<PROP_PREF>Pasados`) hasta que ese celular abre la app y se registra. Además la app le pide al navegador que no borre sus datos (`navigator.storage.persist`).
+- **Clave personal** (a pedido de Guillermo): cada usuario con legajo elige una clave de **4 números** y con legajo + clave
+  entra en todos los aparatos que quiera, a la vez. Por dentro es una cuenta de Firebase Auth (correo/contraseña, correo inventado
+  `l<legajo>[-v]@maquinas.example.com`, contraseña `vp<clave>-<legajo>`) que se le pega a la llave anónima con `linkWithCredential`:
+  el uid no cambia, así que las reglas y el registro siguen iguales (`esCelular`, `esCuentaClave`, `tengoClave`).
+  Los registrados la eligen una sola vez, obligatoria, al abrir (`revisarClave` → `abrirClave`/`guardarClave`, cuadro `claveOverlay`
+  sin Cancelar). `cuentas_maquinas/{legajo} = {uid, v}` dice que ese legajo tiene clave. En otro aparato, "¿Quién sos?" con un legajo que
+  tiene clave pide la clave (`cuentaDeLegajo`, `entrarConClave`, `signInWithEmailAndPassword`); "Me olvidé la clave" manda el pedido de
+  pasar el legajo de siempre. Si el admin libera o pasa el legajo, los aparatos con la cuenta vieja salen (`signOut`) y el nuevo elige
+  otra clave (cuenta nueva con `v` + 1). Si Firebase no tiene activado correo/contraseña, no la pide (`claveSaltear`).
+  En Celulares, 🔑 = tiene clave (`clave` en su `yo_*`) y arriba "🔑 N de M ya tienen clave" (`celularesClave`, sin invitados). Cada persona = una línea (mismo uid en todos sus aparatos).
+  Reglas y paso en la consola: `REGLAS-FIREBASE.md`. Pruebas: `__CUENTAS` en el Firebase falso.
+- **iPhone**: Safari y la app instalada en el inicio no comparten nada (para Firebase son dos
+  celulares). En Safari de iPhone "¿Quién sos?" explica que primero instalen la app (o "Prefiero
+  usarla solo en Safari"); un link de invitación abierto en Safari no se gasta y muestra el código,
+  que se escribe en la app con "Tengo un código de invitación". En Celulares, "(app)" = instalada.
+  No usar `alert`/`confirm` después de esperar a Firebase (en iPhone a veces no aparecen).
+  **Pasar de Safari a la app** (sin el admin): en Safari registrado, Cambios → "📲 Pasar a la app" (`abrirPase`) saca un
+  código de 6 cifras que vale 10 min (`pases_maquinas`); en la app se escribe con "Tengo un código de invitación" (`usarPase`):
+  toma la reserva del legajo con `pase`, borra el `yo_*` de Safari y Safari se libera solo (`vigilarPase`/`paseHecho`).
+  Reglas: `REGLAS-FIREBASE.md`.
+- **Legajos sin programación** (a pedido de Guillermo, para los de la División): en Celulares, "＋ Agregar legajo (sin programación)"
+  (`btnAgregarLeg`, `extrasList`, `startExtras`/`renderExtras`) agrega legajo + nombre a `padron_*` con `extra: true`. Entran con legajo y
+  clave como cualquiera (desde cualquier aparato o usuario de Windows), sin fila en la grilla, y el admin los hace División con 👑.
+  "Quitar" borra el doc del padrón (si está en la programación, solo le saca `extra`). No necesita reglas nuevas.
+  La lista muestra arriba solo los que **todavía no entraron**; los que ya entraron van escondidos detrás de "Ya entraron: N · ver"
+  (`extrasVerEntraron`, a pedido de Guillermo: le parecían pendientes y los quitaba). Ojo: si se quita uno que ya entró, sus aparatos
+  siguen andando pero desde uno nuevo "¿Quién sos?" dice que el legajo no existe (caso Guille D): hay que volver a agregarlo.
+- **Externos**: entran con un link de invitación del admin (Celulares → Invitar, colección
+  `invitados_maquinas`). No reservan legajo, no tienen fila propia (no publican ni piden cambios).
+  El código de la invitación es de 3 cifras (`codigoInvitacionLibre`, no repite uno existente; a pedido de Guillermo).
+  `EXTERNOS` en `index.html` quedó vacío (Valeria pasó a invitación).
+- **Fila propia vs. ajena**: cualquiera puede cambiar cualquier fila en su celular, pero solo
+  lo de **su propia fila** se publica para todos (colección `propios_maquinas`, doc
+  `<mes>_<legajo>`, días como `d0`, `d1`…). Lo de filas ajenas queda solo en ese celular.
+  Lo publicado por el usuario manda sobre lo oficial (incluso sobre lo que publique el admin);
+  el admin puede descartarlo y al usuario le llega un aviso.
+  El admin y la División no tienen botón Descartar ni cartel al tocar (a pedido de Guillermo, 4/12): cambian a mano y con ⬆ Publicar lo suyo
+  reemplaza lo del dueño (`choquesConPropios` → `descartarPropio`, le llega el aviso). Volverlo al turno oficial (elegirlo o Restaurar)
+  también cuenta como cambio si el dueño publicó otra cosa (`turnosAPublicar`, `restoreShift`).
+- **Cambios** (pedidos de cambio de turno, `pedidos_maquinas`): quien pide da su turno de ese
+  día y marca lo que **acepta** (`acepta`: uno o varios turnos, `"*"` = cualquiera, o `F`
+  ofreciendo sus francos en `francos`). Otros responden "Me sirve"; quien pidió confirma y
+  queda un acuerdo (`estado: "acordado"`). Cada celular publica solo su propia fila del acuerdo, pero todos
+  ven las dos filas apenas se confirma (`aplicarAcuerdosATodos`, dentro de `aplicarPropios`; si después se publicó otra cosa
+  en lo oficial, manda lo oficial; lo que el dueño publicó antes del acuerdo no lo tapa).
+  Si después del acuerdo el dueño vuelve a su turno de antes (igual a lo oficial, o con Restaurar), igual se publica
+  en su `propios_*` para tapar el acuerdo (`acuerdoCeldasDe` en `syncPropios`; caso Nemaric/Paz).
+  `syncPropios` espera a tener los pedidos (`pedListo`). Si publicar (propios o CJ) falla, no lo da por hecho (vuelve a ámbar)
+  y reintenta a los 30 s (`REINTENTO_MS`); al volver a la app o a internet manda lo pendiente (`reenviarPendientes`).
+  Las pruebas pueden demorar una colección (`localStorage` `__demora`) o hacer fallar escrituras (`__fallar`).
+  **Pedido quitado y conexión dormida** (caso Paz): en el iPhone la conexión en vivo con Firebase a veces se duerme y no avisa
+  que un pedido se quitó. Al volver a la app (tras >5 s afuera), al volver internet o al abrir Cambios se reconecta
+  (`refrescarConexion`: disableNetwork/enableNetwork). Al abrir un pedido se lo pide al servidor (`verificarPedido`); "Me sirve" y
+  confirmar van con transacción que revisa que el pedido siga en pie y el otro siga interesado (`guardarAcuerdo`); si no,
+  se saca del celular y avisa con un cartelito (`pedidoYaNoEsta`).
+  Se ven en el **banco de cambios**: el botón Cambios abre un cuadro (fondo oscuro) con el
+  almanaque del mes; cada día muestra cuántas propuestas hay, tu turno, borde verde si alguna te
+  sirve y ★ si tenés pedido. Al tocar el día se listan sus propuestas ("Da N · busca/acepta …";
+  el día del franco ofrecido dice "busca F el N"); cada una abre el cuadro del pedido
+  (`openPedido`), y "＋ Pedir cambio el N" carga uno propio.
+  **Propuestas en la grilla** (vista A y D, `propClase`/`propuestaEn`): en la celda del que ofrece (o del franco ofrecido)
+  va una rayita abajo: **verde + borde verde** = te sirve (`prop-sirve`), **gris** = no te sirve (`prop`), **★** = tu propio pedido
+  (`prop-mio`). Hoy y lo pasado, nada. Tocar la celda de otro abre el pedido (con "✎ Cambiar a mano"). El admin y la División
+  (en D, reemplaza a la esquinita celeste de antes) ven todas en gris.
+  **Pedido y cambio a mano** (a pedido de Guillermo): si el dueño cambia a mano su propio turno de un día en el que tiene un
+  pedido sin cerrar (elegir otro turno, borrar o Restaurar en el cuadro del turno), el pedido se quita solo y le sale un cartelito
+  (`quitarPedidoAlCambiar`). Los acordados, autorizados y rechazados no se tocan.
+  **Pedido colgado** (caso Sattler, cambió con una versión vieja): si el dueño publicó en su fila un turno de ese día distinto de lo que
+  ofrecía y **después** de pedir (`propios_*.t` > `t` del pedido), el pedido cuenta como vencido para todos (`pedidoColgado`, dentro de
+  `pedidoVencido`) y el celular del dueño o el admin lo borra de Firebase (`limpiarColgados`, desde `rebuildPedidos`).
+  **Pedido tapado por otro cambio** (caso Sanchez Toti/Aguiar, 4/12): si el dueño tenía un pedido de un día y **después** cerró otro
+  cambio ese mismo día (respondió "Me sirve" al pedido de otro y se confirmó, o uno de palabra/autorizado), su pedido también cuenta
+  como colgado y se borra (`acuerdoTapaPedido`, dentro de `pedidoColgado`).
+  Los cambios vencen el mismo día: hoy y los días pasados quedan grises en el banco (`diaPasado`),
+  y los pedidos sin acordar de hoy desaparecen (`pedidoVencido`). El banco arranca en mañana.
+  Excepción: la División y el admin sí pueden tocar hoy en el banco (para un cambio de palabra).
+  "Acordados" y "Celulares" (admin) y "¿Quién sos?" están arriba de ese cuadro.
+  El banco tiene el borde de arriba siempre en el mismo lugar (5vh) y crece para abajo (`#bancoOverlay`, a pedido de Guillermo, 3/12).
+- **Escape** (en la PC) cierra la ventana de más arriba haciendo clic en su × (`button[id^=close]` o `.close-btn` visible; a pedido de
+  Guillermo, 3/12). Las que no tienen × (elegir la clave, quién usa la PC) no se cierran.
+- **Avisos** ("Novedades de tus cambios"): interesados en tu pedido, confirmación, pedido
+  cerrado con otro, admin lo pasó a lo oficial, admin descartó tu cambio.
+  **La División cambió tu turno** (a pedido de Guillermo, 3/12): cuando la División publica a mano un turno de alguien
+  (`publicadoPor` sin `a` ni `adm`), al dueño le llega "La División cambió tu turno del N: ahora tenés X" (en `calcAvisos`,
+  solo lo publicado desde el 3/12/2026: `AVISO_DIV_MANO_DESDE`). Un aviso por celda (el último).
+  Si alguien respondió "Me sirve" a tu pedido y falta confirmar, queda un cartel naranja fijo abajo (`avisoFijo`,
+  `actualizarAvisoFijo`) que abre el pedido (`abrirMiPedido`); en Android vibra. Notificaciones push: Guillermo no las quiere.
+- **CJ** (vista del admin): los cambios que manda cada celular (colección `cj_maquinas`), incluidos
+  los de filas ajenas. También suma lo publicado en `propios_*` (aunque ese celular no haya
+  mandado nada). Un celular no manda a CJ hasta tener los turnos del mes (si no, lo borraría).
+  Al tocar una celda marcada en CJ se abre un cuadro con **de dónde vino** cada dato (qué celular lo
+  mandó, según `yo_*`, o si lo publicó el dueño en su fila) y cuándo (`abrirInfoCj`).
+  Desde ese cuadro, **Pasar a lo oficial** publica solo esa celda (`pasarCjAOficial`).
+  En CJ se distinguen (`CJ_MARKS` = "propio"/"ajeno"): esquinita azul = lo cambió el dueño en su fila (ya lo ven
+  todos); borde violeta + esquinita violeta = lo cambió otro celular en una fila ajena (solo en ese celular).
+- Al abrir, la app muestra el inicio de la grilla principal (ni el grupo propio ni el almanaque:
+  `ABRIR_ALMANAQUE_AL_INICIO = false`).
+  Tras la recarga automática de 20 min vuelve a donde estaba (`recargaAutomatica` / `volverAPosicion`).
+  Si no (al abrir), la grilla se corre para dejar **hoy en el medio** y esa columna titila dos veces (`centrarHoyEnGrilla`, `hoy-col`).
+  También al volver a la app tras 30 min sin usarla, si no hay ninguna ventana abierta (`centrarAlVolver`, desde `revisarUso`).
+  En el almanaque individual, hoy tiene borde verde y titila dos veces solo al abrirlo (`hoy-cal`, `hoy-titila`).
+- **Mensaje al administrador** (a pedido de Guillermo, 3/12): en el almanaque propio, el ✉ a la izquierda de compartir (`btnMsgCal`)
+  abre `mensajeOverlay` (`abrirMensajes`): su charla con el admin y un cuadro para escribir (`enviarMensaje`). Va a `mensajes_maquinas`
+  (doc `<legajo>_<hora>`: `id`, `name`, `uid`, `txt`, `t`, `mes`); cada uno lee solo los de su legajo (`where("id", "==", …)`, `startMensajes`).
+  Al admin le llega cada mensaje sin contestar en sus novedades ("Contestar") y los ve todos en ☰ → ✉ Mensajes (`btnMensajesAdm`);
+  contesta (`resp = {txt, t}`, `contestarMensaje`) o borra. La respuesta le llega al empleado como aviso (tipo `m`).
+  El admin también le escribe primero a alguien: en el almanaque de cualquiera ve el ✉, que abre la charla con esa persona
+  (`abrirMensajes(para)`, `msgPara`, `enviarMensajeAdmin`; a pedido de Guillermo, en lugar de un "Mensaje nuevo" con buscador). En ☰ → ✉ Mensajes
+  están todos, sin cuadro para escribir; "Contestar" en las novedades abre la charla de esa persona. Doc con `de: "admin"`, sin `uid`;
+  al empleado le llega "El administrador te escribió", no cuenta como "sin contestar".
+  Reglas: `REGLAS-FIREBASE.md`. El Firebase falso de las pruebas ahora recibe el filtro de la consulta (`filtro` en `__fbCanRead`).
+  **Charlas entre compañeros** (a pedido de Guillermo, 3/12): para el usuario, el ✉ ya no está en su propio almanaque sino en el de cada
+  compañero y abre la charla con él (`abrirChat`, `renderChat`, `enviarChat`). Arriba, 💬 (`btnChats`, globito de no leídos) abre la lista
+  (`chatsOverlay`, `renderChats`): "✉ Administrador" fija arriba (abre `abrirMensajes(null)`) y las charlas, la más reciente primero.
+  Van a `chats_*` (`de`, `deName`, `para`, `paraName`, `uid`, `txt`, `t`, `mes`); las leen **solo los dos, ni el admin** (a pedido de Guillermo).
+  Avisan solo con el globito y vibrando en Android, no en Novedades. Leído = `localStorage` `<PROP_PREF>ChatVisto:<legajo|admin>`.
+  **El 💬 de arriba está escondido por ahora** (a pedido de Guillermo, 3/12: "después vemos"; `MOSTRAR_CHATS_ARRIBA = false`). Las charlas siguen desde el ✉ del almanaque de cada compañero.
+  **El logo (la tragamonedas) hace de 💬** (a pedido de Guillermo, 4/12, igual que el chalequito de cajeros; `LOGO_CHATS`, `#logoChats`): tocarlo abre la lista
+  (Administrador + charlas) y lleva el puntito rojo de no leídos. A la División no le aparece. Mantenerlo apretado 3 s sigue siendo la firma
+  del autor (`dataset.largo`). **Sin el globito de la novedad** (a pedido de Guillermo; en cajeros sí, `novedadLogo`).
+- **Turno inicial en el cuadro del turno** (a pedido de Guillermo, 3/12): si el día tocado está cambiado respecto de la programación
+  inicial, arriba dice "Turno inicial: X · ahora: Y" (`shiftIni`, compara `INITIAL_CODES` con `codesFor`).
+  En la vista D, si la celda está en verde (publicada), abajo agrega "Avalado por …" (`avaladoPor`, de `publicadoPor`; a pedido de
+  Guillermo, 4/12): "el administrador", o el nombre de quién de la División (lo ven la División y el admin: ya no hay PC compartida, cada uno es División con su legajo).
+- En el cuadro del turno de **su propia fila** ya no sale el cartel "Tu fila: este cambio lo ven todos" (a pedido de Guillermo, 4/12;
+  `oculto` en `alcanceDe`). Tampoco el de "Fila de otro: este cambio lo ves solo vos" (4/12).
+- **Pedir cambio desde el cuadro del turno**: al tocar un turno propio (no pasado, no LIC) aparece arriba "⇄ Pedir cambio el N"
+  (o "Ver mi pedido…"), que abre `openPedido` de ese día (`shiftPedir`).
+  Ese cuadro, el almanaque individual y el banco de cambios se cierran arrastrándolos con el dedo hacia arriba (`deslizarParaCerrar(overlayId, cerrar)`,
+  más de 70 px; si es más alto que la pantalla, solo desde el título; soltar sobre un turno/día no lo elige). Para que no
+  "chispee": se mueve con requestAnimationFrame, el fondo oscuro se aclara a la par y no se toca la opacidad del cuadro.
+- Arriba: solo el selector de mes (el título solo si hay un único mes) y un botón con el
+  apellido del usuario (`btnMiAlmanaque`) que abre su almanaque; el admin no lo ve.
+- Copia de los meses en el celular (cajeros `cajTurnos:<mes>`, jefes `ctFb:<mes>`, máquinas `maqFb:<mes>`) para abrir al
+  instante y sin internet; solo en registrados/admin y se borra si el admin libera el celular.
+- Colores de celdas: ámbar = cambio solo en este celular; azul = publicado. **Todos ven el azul en todas las filas** (el 17/11 se había dejado solo en la fila propia; a pedido de
+  Guillermo se volvió a poner el 29/11, solo en jefes: en cajeros sigue solo en la fila propia). El ámbar también en cualquier fila (`cellMark`).
+  Lo que oficializó el admin o la División (igual a lo oficial pero distinto de la inicial) va con
+  esquinita **verde** (`ofi` → clase `oficial`) y lo que publicó él, azul (a pedido de Guillermo, para distinguirlos).
+  **Todos lo ven así en todas las filas** (el admin desde el 29/11, todos desde el 30/11, a pedido de Guillermo; en cajeros todavía no): verde = oficial, azul = lo cambió el dueño.
+  Lo que publicó la División o el admin queda en verde para todos aunque lo hayan vuelto a lo de la inicial (`ppMesActual` en `cellMark`, 3/12).
+  El ⬆ Publicar del admin y "Pasar a lo oficial" de CJ anotan `publicadoPor[k] = {n: "admin", t, adm: 1}` (`publicadoPorAdmin`; antes lo
+  borraban). Al empleado no le llega aviso por lo del admin (a pedido de Guillermo).
+- **Colores fijos** (a pedido de Guillermo): la app se ve igual con el celular en modo claro u oscuro
+  (`<meta name="color-scheme" content="only light">` y `color-scheme: only light` en `:root`), para que Chrome/Samsung no la oscurezcan.
+- **Nube del iPhone**: el iPhone nuevo pone un difuminado debajo de la hora que tapaba los botones de arriba. En
+  iPhone/iPad el encabezado baja 44px (`ios-nube`, con `ES_IOS`). Ya se probó cambiar `viewport-fit`/`status-bar-style`
+  en jefes y quedó peor (se volvió atrás): no tocar eso, que obliga a reinstalar la app.
+- **El admin publica cambios de turnos** (ej. acordados de palabra) con ⬆ Publicar: pasan a lo oficial
+  (`turnosAPublicar`), con `changedAt["legajo:día"]` = cuándo. Si en esa celda el dueño había publicado otra
+  cosa en su fila, avisa y la descarta (`choquesConPropios` → `descartarPropio`, al dueño le llega aviso): manda
+  lo del admin. Si después el dueño la vuelve a cambiar, al admin le llega un aviso (`avisosAdmin`, avisos con
+  clave "admin"). Siguen en azul para todos porque se comparan con la inicial.
+  En cada celular, lo que tenía cargado en esa celda **antes** de la publicación del admin se borra y pasa a ver
+  lo del admin (`soltarEditsPisados`, compara la hora del cambio con `changedAt`); si lo cambia después, se respeta.
+- **Admin en el celular** (pantalla ≤1000px o táctil, a pedido de Guillermo): Celulares sale de Cambios y queda arriba
+  como 📱 (`btnCelTop`, con globito rojo de nuevos/piden entrar), y Cambios pasa a ser ⇄. En la PC sigue como antes.
+- **Botón de admin (muñequito)**: solo aparece en dispositivos donde ya se entró como admin
+  (`localStorage` `vpFueAdmin`). En cualquier otro se entra manteniendo apretado **Cambios** 3 segundos y soltando.
+- Vistas del admin (botón arriba a la izquierda): **A** (lo que ven todos, editable) → **I** (la programación
+  inicial del mes, solo lectura) → **CJ**. La vista "O" (oficial) se sacó a pedido de Guillermo.
+- **Menú del admin (☰)**: Bajar, los JSON, Colores y ⬆ Publicar están en la ventana del botón ☰, en el celular y
+  en la PC (`menuAdmin`; muestra el número de cosas por publicar). El botón "Copiar" se sacó a pedido de Guillermo.
+- **División** (rol intermedio entre el admin y los usuarios): el admin la marca en Celulares con la coronita 👑 al lado de Liberar (violeta = es División;
+  colección `division_maquinas/{legajo o inv-código}`; `soyDivision()`, clase `is-division`). Puede: **autorizar pedidos sin
+  contraparte** (en el cuadro del pedido, "Autorizar …": pasa a lo oficial y el pedido queda `estado: "autorizado"` con `por`;
+  al que pidió le llega "Autorizado por la División — Nombre"), **pasar acordados a lo oficial** (Acordados → "Pasar a lo
+  oficial", queda `pasado` + `pasadoPor`) y **publicar los turnos que cambia a mano** de cualquiera con su ⬆ Publicar
+  (`btnPublicarDiv`, a pedido de Guillermo se volvió a poner; queda en `publicadoPor` sin `a`).
+  **Cambio de palabra** (botón violeta "＋ Cambio de palabra el N" en el día del banco, `abrirPalabra`): elige empleado y
+  con quién cambia (intercambian el turno de ese día; queda `estado: "acordado"`, `palabra: true`, `pasado`) o "Nadie"
+  (sin contraparte: elige el turno; queda `estado: "autorizado"`, `palabra: true`). Va a lo oficial y les llega aviso.
+  Todo eso usa `publicarCeldas` (transacción: solo cambia esas celdas sobre lo último de Firebase y anota
+  `publicadoPor["legajo:día"] = {n, t, a}`, a: 1 autorizó / 2 acuerdo / 3 de palabra); al admin le llega aviso de lo que hizo. No toca Celulares, invitaciones,
+  colores ni meses. Reglas: `REGLAS-FIREBASE.md`. El admin también puede autorizar ("Autorizado por el administrador").
+  **Colores** (a pedido de Guillermo): la División tiene arriba un menú ☰ (`btnDivMenu`, `divMenuOverlay`) con Colores (`btnColorsDiv`, `puedeColores()`), igual
+  que el admin; su ⬆ Publicar los cuenta y los publica en el doc del mes (`colores`; queda en el historial).
+  Reglas: `REGLAS-FIREBASE.md`. (En jefes no hay feriados.)
+  **Ticket** (Acordados → "🖨 Ticket", División y admin; `imprimirTicket`): imprime UN solo ticket chico (ticketera 80 mm)
+  con el cambio y lugar para la firma de los dos empleados; cualquiera de ellos se lo presenta firmado a la División, que recién
+  ahí lo pasa a lo oficial (la app no controla la firma). Sin copias para los empleados: les alcanza el aviso de la app.
+  **Rechazar** (Acordados, División y admin, solo si no está en lo oficial; `rechazarAcuerdo`): pide el motivo, el pedido queda
+  `estado: "rechazado"` con `rechazo = {motivo, por, t, adm?}`, se sacan los propios de esas celdas y cada celular de los dos
+  vuelve a lo oficial (`deshacerRechazados`). A los dos les llega el aviso con el motivo; al admin, si fue la División.
+  Queda en Acordados en gris; ese día se puede volver a pedir.
+  **Vista D** (de la División): la División arranca en D y su botón de vistas pasa a I y vuelve (no ve la A, a pedido
+  de Guillermo); el admin ve
+  A → I → CJ → D. D (`viewMode = "division"`) muestra **la programación inicial más los cambios cerrados en el banco
+  de cambios** (acordados, autorizados y de palabra), en el orden en que se cerraron, los **pedidos del banco que nadie
+  acordó todavía** (esquinita celeste, `dped`: el turno no cambia; tocarla abre el pedido para verlo o autorizarlo, con
+  "✎ Cambiar a mano"), y encima **lo que se cambió a mano en
+  ese mismo celular** (ámbar) (`marcasCerrados` → `D_CODES`, `D_MARKS`, `D_KEYS`). También muestra en verde **todo lo oficial que quedó distinto de la inicial** (lo publicado por la División, por el
+  admin o al volver a subir el mes; a pedido de Guillermo, caso Aguiar). (`D_OCULTAR_VIEJO`, que en jefes oculta lo viejo de
+  noviembre, en máquinas está vacío.) **Esquinita fucsia** = acordado sin avalar (antes naranja; a pedido de Guillermo, 3/12, para no confundirlo con el ámbar).
+  El admin, en la vista **A**, también ve en fucsia los acuerdos sin avalar (`cellMark` → `dacu` con `ACU_CELDAS`); los usuarios comunes no:
+  así el azul le queda solo para lo que cada uno cambió a mano en su fila. Desde la **etapa 2** (y para el admin) muestra también
+  **lo que cada uno publicó en su fila** (`propios_*`), con esquinita azul (`dprop` → clase `cjpropio`; a pedido de Guillermo, 2/12):
+  manda sobre lo oficial, y sobre un cambio del banco solo si se publicó después. En la etapa 1, no. Lo que otro celular cambió
+  en una fila ajena (CJ) nunca se ve en D. Esquinita fucsia = acordado entre los dos (falta
+  avalarlo), verde = avalado (pasado a lo oficial, autorizado, de palabra o publicado a mano por la División). En D se
+  cambian turnos a mano igual que en A (ámbar hasta que la División toca ⬆ Publicar; ahí pasan a verde); tocar una celda de un cambio acordado abre Acordados filtrado a ese
+  cambio (`abrirCeldaD`, `acuFiltro`, con "Ver todos") para pasarlo a lo oficial, imprimir el
+  ticket o rechazarlo. **Un acuerdo sin avalar no se cambia a mano** (a pedido de Guillermo, 4/12): ni el admin ni la División
+  (en cualquier vista) pueden cambiar a mano ese casillero; tocarlo abre el acuerdo y hay que rechazarlo primero
+  (`acuerdosPendientesEn`, al principio de `openShiftPicker`; sin botón "✎ Cambiar a mano" en Acordados).
+  **Turno no oficial en un acuerdo** (a pedido de Guillermo, 4/12; caso Sanchez Toti): si alguno de los dos dio un turno que no es
+  su oficial (lo cargó por su cuenta, ej. un cambio de palabra sin avalar), Acordados y el ticket lo avisan en naranja
+  ("En lo oficial X tiene MS el 7: la T la cargó por su cuenta"; `noOficialesDeAcuerdo`, `textoNoOficial`).
+  **Varios usuarios en la PC de la División** (a pedido de Guillermo): el admin carga en Celulares (👥 al lado de la coronita)
+  los empleados del área con nombre, legajo opcional y una clave **provisoria** de 4 a 6 números (`ops` dentro del doc de
+  `division_*`, con una huella SHA-256 de la clave, nunca la clave; `abrirOps`). La primera vez que entra con la provisoria
+  elige su **clave secreta** (`abrirNuevaClave("primera")`, `guardarNuevaClave`), que la PC guarda en `claves_*/{id PC}_{k}`
+  (vale si su `v` es igual a `ops[k].v`). Desde 👤 → "🔑 Cambiar mi clave" la cambia (pide la de ahora). Si se la olvida,
+  el admin toca "Clave nueva" (provisoria nueva: cambia `ops[k].v`, borra la elegida y le cierra la sesión). Si hay usuarios cargados, la PC muestra "¿Quién está usando la PC?"
+  (`opOverlay`, `revisarOperador`, `entrarOp`; 5 claves mal = 30 s de espera) y todo sale a nombre de quien entró
+  (`nombreAutorizante` → `opActual`); arriba un botón 👤 Apellido abre "Cambiar mi clave" y "Cerrar sesión". Se cierra sola a los 15 min sin tocar la PC
+  (`OP_INACTIVO_MS`; se guarda en `localStorage` para sobrevivir la recarga automática). Sin usuarios cargados funciona como antes.
+  **Historial** (`historial_*`, `regDiv`): entra, sale, se cerró sola, autorizó, pasó a lo oficial, de palabra, rechazó,
+  publicó a mano, imprimió ticket. Solo lo lee el admin (Celulares → "📜 Historial de la División", filtro por persona).
+  Reglas: `REGLAS-FIREBASE.md`.
+  **Quién de la División fue lo ve solo el admin** (a pedido de Guillermo): a los empleados y a la misma División, en avisos,
+  banco, Acordados y ticket, les dice solo "la División" (`nomDivVisible`, `laDivision`, `textoAutorizado`, `textoRechazo`).
+  El nombre igual se guarda en Firebase (`por`, `pasadoPor`, `rechazo.por`, `publicadoPor`, historial).
+  **Etapas** (a pedido de Guillermo, para arrancar de a poco): el admin elige en Celulares, en la fila de la División, el botón
+  "Etapa N" (cada toque avanza 1 → 2 → 3; campo `etapa` en `division_*`, sin campo = 3). 1 (de práctica): D e I, cambiar a mano,
+  Feriados y Colores, **sin ⬆ Publicar** (queda solo en esa PC) y sin Cambios (ni banco ni acuerdos sin avalar en D). Sí ve las rayitas de
+  los pedidos sin acordar y al tocarlas el pedido, solo para mirar (sin Autorizar ni Me sirve; `soloVer` en `openPedido`, a pedido
+  de Guillermo); tocar cualquier otra celda la cambia a mano. 2: + ⬆ Publicar y Cambios (banco, Acordados, Pasar a lo oficial, Rechazar, Autorizar, Cambio de palabra). 3: + 🖨 Ticket. Solo esconde
+  cosas en la PC de la División (`etapaDiv`, `divSinCambios`, `divSinTicket`, clase `div-sin-cambios`); admin y usuarios ven todo.
+  **Borrador compartido** (a pedido de Guillermo): lo que la División cambia y no publicó (turnos en ámbar y colores) no queda solo en la PC:
+  va a `borrador_maquinas/{mes}` (`e["<legajo>_<día>"] = {c, n, t}`, `col`) y lo ven al instante todos los de la División en
+  cualquier aparato (`startBorrador`, `aplicarBorrador`, `borrTurno`, `borrColores`; enganchado en `saveEdit`/`removeEdit`/`saveColorOverrides`).
+  En el cuadro del turno dice "✎ Lo cambió Nombre (fecha)" (`shiftBorr`, `borrQuien`). ⬆ Publicar lo saca del borrador (`borrSacar`).
+  Lo que una PC tenía sin publicar de antes se sube la primera vez. El admin no lo usa. Reglas: `REGLAS-FIREBASE.md`.
+  **El admin también pasa acordados a lo oficial** desde Acordados ("Pasar a lo oficial", misma `oficializarAcuerdo`, sin `pasadoPor`).
+  Antes tenía "Ya lo pasé", que solo marcaba `pasado` sin tocar lo oficial (caso Nemaric/Paz: en la D se veía avalado y a los dos
+  les seguía en azul). Si un acuerdo quedó `pasado` sin estar en lo oficial (`acuerdoEnOficial`), el botón vuelve a aparecer.
+  **Lo avalado NO queda trabado** (a pedido de Guillermo, se sacó la traba): el dueño puede cambiar su turno, pedir
+  cambio y responder "Me sirve" con las reglas de siempre, y la app no le menciona a la División.
+- **Uso de la app** (en Celulares, solo el admin): cada celular registrado suma 1 en su doc de `yo_*` (`ab`, y `ult` =
+  última vez, y `disp` = aparato al día, para ver "(app)" aunque se haya registrado antes) al abrir la app o al volver a ella tras 30 min sin usarla (`contarApertura`); la recarga automática
+  no cuenta (`sessionStorage` `recargaAuto`) y el admin no suma. "Sin usarla" se mide con la última vez que se la vio
+  en pantalla (`localStorage` `<PROP_PREF>EnUsoHasta`, se renueva cada 30 s mientras se ve; `revisarUso` al volver, al
+  tomar foco y en ese reloj): así cuenta aunque la recarga automática haya pasado con la app guardada o el iPhone la haya
+  congelado sin avisar que se guardaba (antes se perdían esos usos, caso Tevez). Arriba de la lista, un resumen: cuántos la abrieron
+  hoy, en 7 y en 30 días, y el total de aperturas. Cuenta desde el 8/11/2026. Sirve para los números del concurso.
+  Está oculto hasta que el admin toca "📊 Ver uso de la app" (se muestra para todos a la vez) y **siempre arranca oculto** al
+  abrir Celulares. Ese toque marca el momento: los que abrieron la app desde la vez anterior que miró van **arriba y en verde**
+  con "+N usos" (`usosNuevos`; lo ya visto se guarda en `localStorage` `<PROP_PREF>UsoVisto` al tocar 📊 y al cerrar);
+  la próxima vez vuelven a su lugar (orden alfabético).
+  **Los usos viajan** (caso Sanchez, a pedido de Guillermo): al "Pasar a este celular" el admin no borra el pedido sino que le saca
+  `pide` y le suma el `ab` del celular viejo (`pasarLegajo`; los `yo_*` sin `id` ni `pide` no se listan); con "📲 Pasar a la app" van
+  en el código (`pases_*.ab`, `miAb`, `sumarUsosTraidos`). El admin los corrige a mano con ✎ (`cel-ab-edit`). Reglas: `REGLAS-FIREBASE.md`.
+- **Festejo de los 100 y 250 usos** (a pedido de Guillermo; en jefes también desde el 1/12): a los **250** sale lo mismo más fuegos artificiales y agradece la colaboración (`FESTEJOS`, `fuegosArtificiales`; si debe los dos, sale solo el de 250 y da por visto el de 100; el ✎ del admin anota en `festOtra` cuál puede volver a salir: 100 o 250, `true` = 100). cuando el `ab` de su doc de `yo_*` llega a 100, ese celular muestra una lluvia de estrellas y "¡Felicitaciones, Nombre!" (`revisarFestejo100`, `festejar`, `#festejo`). Una sola vez por legajo en ese celular (`localStorage` `<PROP_PREF>Festejo100:<legajo>`, se anota recién al tocar el botón; la recarga automática espera si está abierto). Si el admin le corrige los usos con ✎ a menos de 100 se anota `festOtra` en su `yo_*` y vuelve a festejar al llegar; con 🎉 en Celulares (`cel-festejar`) anota `festPend` y le sale la próxima vez que abra la app, sin importar los usos, con "Gracias por tus colaboraciones" y sin el 100 (caso Sanchez: no le salía y no se la podía molestar). Las dos marcas las borra su celular al tocar el botón. El admin no.
+- **Restaurar todo al original** (a pedido de Guillermo, 2/12): en Colores, "↺ Restaurar todo al original" (`restaurarTodoColores`) pone
+  todos los colores de `COLORES_ORIGINALES` (los publicados en diciembre 2026) como cambios de ese aparato; después ⬆ Publicar.
+- **Licencia (LIC)**: no lleva texto (solo el color; el selector de turnos sí dice LIC). Los días de
+  licencia **oficial** no se pueden cambiar ni pedir (`esLicencia` en `puedeEditar`): solo el admin los puede corregir.
+  Si el usuario se puso LIC él mismo (no viene de lo oficial), la puede sacar (caso Sanchez, que se la puso sin querer y quedó trabada).
+
+## Diferencias con Jefes
+- Proyecto de Firebase propio (`maquinas-428c8`). Colecciones: `maquinas` (turnos del mes) y `<cosa>_maquinas`
+  (`padron_`, `yo_`, `legajos_`, `cuentas_`, `pedidos_`, `propios_`, `division_`, ...); CJ es `cj_maquinas`.
+  Correo inventado de la clave: `l<legajo>[-v]@maquinas.example.com`. Reglas completas: `REGLAS-FIREBASE.md`.
+- Las llaves del celular empiezan con `maq` (`maqYo`, `maqProp…`, `maqFb:<mes>`, `maqEditsMap`…): Jefes y Máquinas están
+  en la misma dirección (cuadraditos-vp.github.io), así que **no pueden compartir llaves** con Jefes (`jef…`/`ct…`).
+- Dos recuadros: **INSPECTORES** y **ASISTENTES** (`GRUPO_NOMBRES`). Cuántos van en el primero viene con el mes
+  (`grupo1` en el doc de Firebase / en el JSON; `GRUPO1_DE_MES`, si no `GROUP_SPLIT_BY_MES`). Todo lo que publica el
+  admin vuelve a guardar `grupo1`.
+- Turnos: T, M, TM, MS, MD, N, NV, DV, F, 10C, LAO, MM, LIC (y 13D en diciembre). Bloques: LAO, 10C, LIC.
+  No trabaja (para "acepta cualquiera"): F, LAO, LIC, 10C, DV, 13D. Colores originales = los de diciembre 2026.
+- Ícono y logo: una tragamonedas (a pedido de Guillermo, 4/12; `icons/icon.svg`, y de ahí los PNG con Playwright;
+  la versión `maskable` va achicada para que Android no la corte). Se instala también en la PC (Chrome/Edge: ⊕ en la barra).
+  Días grises de diciembre 2026: 24, 25 y 31, igual que jefes (`DIAS_CERRADOS_BY_MES`). Sin el corte de noviembre de la vista D (`D_OCULTAR_VIEJO` vacío).
+
+## Detalles técnicos útiles
+- **Ahorro de lecturas de Firebase** (a pedido de Guillermo, la app crece): `pedidos_*` y `propios_*` se leen solo de los meses que importan (`mesesALeer`: el anterior, el de hoy, el siguiente y el que se está mirando; consulta `where("mes", "in", …)`). Al elegir otro mes se vuelve a pedir con ese mes (`revisarMesesLeidos`, desde `setMonthGlobals`); no se publica la fila propia de un mes hasta tener lo suyo de Firebase (`mesCargado` en `syncPropios`). La recarga automática no se hace con la app guardada (`document.hidden`). Todo pedido/propio tiene que llevar `mes`.
+- Firebase: Firestore + Auth (anónimo para los celulares, Google para el admin). Admin =
+  guillermo.nemaric@gmail.com. Las reglas viven en la consola de Firebase (no en el repo);
+  `REGLAS-FIREBASE.md` tiene las reglas completas.
+- `sw.js`: primero intenta internet y si no hay, usa la copia guardada (no hace falta cambiar
+  la versión de la caché para publicar).
+  La página se guarda con una sola llave (`…/index.html`, entre por `/` o `/index.html`) y se pide sin la copia del navegador
+  (`cache: "no-cache"`): antes, con mala señal, el iPhone abría una copia vieja (caso "no tiene permiso para publicar" con la clave).
+  Ese cartel solo sale si recién se tocó entrar con Google (`sessionStorage` `probandoGoogle`).
+- Al escribir en Firestore, actualizar solo los campos propios (ej. `respuestas.<legajo>`)
+  para que dos celulares que escriben a la vez no se pisen.
+
+## Historias / videos de promoción (a pedido de Guillermo)
+- Formato: video vertical 1080×1920 (estado de WhatsApp / historia de Instagram), unos 30 s, escenas cortas con textos grandes.
+- Audio: el que usa siempre ("Cocotec"); él lo manda en el chat. **No subirlo al repo** (es público).
+- **Colores: menos azul y amarillo** (lo pidió con todo). Fondo oscuro neutro (grafito), acentos naranja (`#ea580c`),
+  verde y violeta. Nada de emojis amarillos (caritas, manitos, ⚡).
+- Nunca nombres ni datos reales: "un compañero", turnos de ejemplo.
+- Se arma en HTML con animaciones y se graba cuadro por cuadro con Playwright + ffmpeg (no va al repo).
