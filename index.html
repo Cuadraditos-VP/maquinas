@@ -1492,7 +1492,7 @@
     .grp-card tbody tr:first-child td.blk > .blk-seam { border-top-color: var(--ink); }
     .grp-card tbody tr:last-child td.blk > .blk-seam { border-bottom-color: transparent; }
     /* En el LIC las líneas de arriba y abajo son negras y las dibuja su propio ::after */
-    .grp-card td.blk[data-code="LIC"] > .blk-seam, .grp-card td.blk[data-code="LAO"] > .blk-seam { border: 0; top: 0; bottom: 0; }
+    .grp-card td.blk:is([data-code="LIC"], [data-code="13D"]) > .blk-seam, .grp-card td.blk[data-code="LAO"] > .blk-seam { border: 0; top: 0; bottom: 0; }
 
     /* Bloques (LAO, LIC, 10A, 10J, C/A): etiqueta en cursiva al inicio */
     .grp-card td.blk-first {
@@ -1503,17 +1503,17 @@
     /* Bloque LIC: un solo bloque continuo. La línea negra de arriba y abajo se dibuja con un
        pseudo-elemento que se estira 1px a cada lado, así tapa las uniones entre días; y por
        dentro del bloque las líneas verticales (incluida la de DO/LU) toman el color del bloque. */
-    .grp-card tbody td.blk[data-code="LIC"] { position: relative; box-shadow: none !important; overflow: visible !important; }
+    .grp-card tbody td.blk:is([data-code="LIC"], [data-code="13D"]) { position: relative; box-shadow: none !important; overflow: visible !important; }
     /* LAO: las mismas líneas negras arriba y abajo que el LIC (a pedido de Guillermo) */
     .grp-card tbody td.blk[data-code="LAO"] { position: relative; overflow: visible !important; }
-    .grp-card tbody td.blk[data-code="LIC"]::after, .grp-card tbody td.blk[data-code="LAO"]::after {
+    .grp-card tbody td.blk:is([data-code="LIC"], [data-code="13D"])::after, .grp-card tbody td.blk[data-code="LAO"]::after {
       content: ""; position: absolute; top: -1px; bottom: -1px; left: -1.5px; right: 0; z-index: 2;
       border-top: 1px solid #111827; border-bottom: 1px solid #111827; pointer-events: none;
     }
-    .grp-card tbody td.blk-first[data-code="LIC"]::after, .grp-card tbody td.blk-first[data-code="LAO"]::after { left: 0; }
-    .grp-card tbody td.blk-last[data-code="LIC"]::after, .grp-card tbody td.blk-last[data-code="LAO"]::after { right: 0; }
-    .grp-card tbody td.blk[data-code="LIC"]:not(.blk-first) { border-left: 1px solid var(--blk-bg, transparent) !important; }
-    .grp-card tbody td.blk[data-code="LIC"]:not(.blk-last) { border-right: 1px solid var(--blk-bg, transparent) !important; }
+    .grp-card tbody td.blk-first:is([data-code="LIC"], [data-code="13D"])::after, .grp-card tbody td.blk-first[data-code="LAO"]::after { left: 0; }
+    .grp-card tbody td.blk-last:is([data-code="LIC"], [data-code="13D"])::after, .grp-card tbody td.blk-last[data-code="LAO"]::after { right: 0; }
+    .grp-card tbody td.blk:is([data-code="LIC"], [data-code="13D"]):not(.blk-first) { border-left: 1px solid var(--blk-bg, transparent) !important; }
+    .grp-card tbody td.blk:is([data-code="LIC"], [data-code="13D"]):not(.blk-last) { border-right: 1px solid var(--blk-bg, transparent) !important; }
 
     /* ===== Celular: columnas de legajo y apellido al ancho justo (medido por la app) ===== */
     @media (max-width: 1000px), (pointer: coarse) {
@@ -2257,7 +2257,7 @@
     const MES_ABR = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
     const WEEKDAY_ABBR = ["LU","MA","MI","JU","VI","SA","DO"];
     const FIRST_MES = "2026-10";
-    const DEFAULT_SHIFT_CODES = ["T","M","TM","MS","MD","N","NV","DV","F","10C","LAO","MM","LIC"];
+    const DEFAULT_SHIFT_CODES = ["T","M","TM","MS","MD","N","NV","DV","F","10C","LAO","MM","LIC","13D"];
     // Orden de los turnos en los selectores (a pedido de Guillermo). Los que no están acá van al final.
     const ORDEN_TURNOS = ["T","M","TM","MS","MD","N","NV","DV","F","10C","LAO","MM","LIC","13D"];
     function ordenarTurnos(list) {
@@ -2421,7 +2421,7 @@
     // Todos los códigos de turno asignables desde el abanico (además de "vacío")
     let ALL_SHIFT_CODES = ordenarTurnos(DEFAULT_SHIFT_CODES);
 
-    const CODES = ["T","M","TM","MS","MD","N","NV","DV","F","10C","LAO","MM","LIC"];
+    const CODES = ["T","M","TM","MS","MD","N","NV","DV","F","10C","LAO","MM","LIC","13D"];
 
     const PALETTE = [
       "#92D050","#00B050","#70AD47","#C6EFCE",
@@ -2609,7 +2609,7 @@
     }
 
     // Códigos que se fusionan en un solo bloque cuando aparecen varios días seguidos
-    const BLOCK_CODES = ["LAO", "10C", "LIC"];
+    const BLOCK_CODES = ["LAO", "10C", "LIC", "13D"];
 
     // Días sin programación (a pedido de Guillermo): toda la columna va de un gris parejo, sin turnos ni toques
     // (salvo LAO y LIC, que se ven encima).
@@ -2617,7 +2617,7 @@
     const DIAS_CERRADOS_BY_MES = { "2026-12": [24, 25, 31] };
     function esDiaCerrado(di) { return (DIAS_CERRADOS_BY_MES[currentMes] || []).includes(di + 1); }
     // LAO y LIC se ven por encima del gris (a pedido de Guillermo)
-    const PASAN_SOBRE_CERRADO = ["LAO", "LIC"];
+    const PASAN_SOBRE_CERRADO = ["LAO", "LIC", "13D"];
     // Solo si es una LAO/LIC de verdad: sigue (pasando por días grises) hasta algún día normal con el mismo código.
     // Una LIC puesta solo en los días grises (para marcarlos) queda gris.
     function tapaCerrado(codesArr, di) {
@@ -4672,7 +4672,7 @@
       }
       const bpS = document.getElementById("shiftPedir");
       const meS = miPersona();
-      const pideS = !!meS && meS.pi === pi && !diaPasado(di) && actualDe(pi, di) !== "LIC" && !divSinCambios();
+      const pideS = !!meS && meS.pi === pi && !diaPasado(di) && !noCambiable(actualDe(pi, di)) && !divSinCambios();
       bpS.style.display = pideS ? "" : "none";
       if (pideS) bpS.textContent = pedidoDe(person.id, di) ? "⇄ Ver mi pedido de cambio del " + (di + 1) : "⇄ Pedir cambio el " + (di + 1);
       shiftOverlay.classList.add("open");
@@ -5714,7 +5714,7 @@
         return;
       }
       let html = '<div class="bd-top"><span class="bd-fecha">' + escH(DAY_LABELS[di].split(" ")[0]) + " " + (di + 1) + "/" + MES.m + "</span>" +
-        (me && actualDe(me.pi, di) !== "LIC" ? '<span class="bd-tengo">Ese día tenés ' + pill(actualDe(me.pi, di)) + "</span>" : "") + "</div>";
+        (me && !noCambiable(actualDe(me.pi, di)) ? '<span class="bd-tengo">Ese día tenés ' + pill(actualDe(me.pi, di)) + "</span>" : "") + "</div>";
       const todas = propuestasDelDia(di);
       const props = todas;
       props.forEach((x, i) => {
@@ -5756,7 +5756,7 @@
         html += '<div class="bd-vacio">' + "Ese día no hay propuestas de cambio." + "</div>";
       }
       const tengoPedido = todas.some(x => x.mio && x.tipo === "pide");
-      if (me && !tengoPedido && !diaPasado(di) && actualDe(me.pi, di) !== "LIC") {
+      if (me && !tengoPedido && !diaPasado(di) && !noCambiable(actualDe(me.pi, di))) {
         html += '<button type="button" class="bd-pedir" id="bancoPedir">＋ Pedir cambio el ' + (di + 1) + "</button>";
       }
       // División (y admin): cargar un cambio acordado de palabra, con o sin contraparte
@@ -6092,7 +6092,7 @@
             body.appendChild(row);
           });
         }
-        const opciones = ALL_SHIFT_CODES.filter(c => BLOCK_CODES.indexOf(c) < 0);
+        const opciones = ALL_SHIFT_CODES.filter(c => BLOCK_CODES.indexOf(c) < 0 && !noCambiable(c));
         const mkOpt = (code, sel, fn, label) => {
           const opt = document.createElement("div");
           opt.className = "shift-option" + (sel ? " selected" : "");
@@ -6259,7 +6259,7 @@
     function opcionesAutorizar(ped, pi, di) {
       const da = String(ped.ofrece || oficialDe(pi, di)).toUpperCase();
       let ts = turnosDe(ped);
-      if (ts.indexOf("*") >= 0) ts = ALL_SHIFT_CODES.filter(c => BLOCK_CODES.indexOf(c) < 0 && trabaja(c));
+      if (ts.indexOf("*") >= 0) ts = ALL_SHIFT_CODES.filter(c => BLOCK_CODES.indexOf(c) < 0 && !noCambiable(c) && trabaja(c));
       const out = [];
       ts.forEach(c => { if (c !== da && out.every(o => o.code !== c)) out.push({ code: c, cambios: [{ di, code: c }] }); });
       if (esFranco(ped)) ped.francos.map(Number).forEach(n => {
@@ -6295,7 +6295,7 @@
       if (!puedeAutorizar() || !FB_MESES[currentMes]) return;
       palDi = di; palCode = "";
       document.getElementById("palabraTitle").textContent = "Cambio de palabra · " + fechaTxt(di);
-      const opts = people.map((p, pi) => ({ pi, p })).filter(x => x.p.id && oficialDe(x.pi, di) !== "LIC")
+      const opts = people.map((p, pi) => ({ pi, p })).filter(x => x.p.id && !noCambiable(oficialDe(x.pi, di)))
         .sort((a, b) => String(a.p.name).localeCompare(String(b.p.name)));
       const html = opts.map(x => '<option value="' + x.pi + '">' + escH(x.p.name + " (" + (oficialDe(x.pi, di) || "vacío") + ")") + "</option>").join("");
       document.getElementById("palabraA").innerHTML = '<option value="">Elegí…</option>' + html;
@@ -6328,7 +6328,7 @@
       grid.innerHTML = "";
       if (sin) {
         const ca = oficialDe(a, palDi);
-        ALL_SHIFT_CODES.filter(c => BLOCK_CODES.indexOf(c) < 0 && c !== ca).forEach(code => {
+        ALL_SHIFT_CODES.filter(c => BLOCK_CODES.indexOf(c) < 0 && !noCambiable(c) && c !== ca).forEach(code => {
           const opt = document.createElement("div");
           opt.className = "shift-option" + (code === palCode ? " selected" : "");
           opt.textContent = code;
@@ -7232,7 +7232,11 @@
 
     // ---- Quién puede cambiar cada celda ----
     // Traba solo la licencia oficial: si el usuario se puso LIC sin querer, la puede sacar (caso Sanchez)
-    function esLicencia(pi, di) { return oficialDe(pi, di) === "LIC"; }
+    // En máquinas (a pedido de Guillermo, 5/12): 13D es una licencia y DV no se cambia; igual que LIC,
+    // si vienen de lo oficial nadie los cambia ni los pide (solo el admin los corrige).
+    const NO_CAMBIABLES = ["LIC", "13D", "DV"];
+    function noCambiable(code) { return NO_CAMBIABLES.indexOf(String(code || "").toUpperCase()) >= 0; }
+    function esLicencia(pi, di) { return noCambiable(oficialDe(pi, di)); }
     function puedeEditar(pi, di) {
       const p = people[pi];
       if (!p) return false;
@@ -7245,7 +7249,7 @@
       }
       // Los días de licencia no se cambian (solo el admin, por si hay que corregir algo)
       if (currentUser !== "ADMIN" && esLicencia(pi, di)) {
-        showShareToast("Es un día de licencia: no se puede cambiar.");
+        showShareToast(oficialDe(pi, di) === "DV" ? "Es un día DV: no se puede cambiar." : "Es un día de licencia: no se puede cambiar.");
         return false;
       }
       // Admin: lo que publicó otro en su fila ya no se pregunta al tocar (a pedido de Guillermo, 4/12): se cambia a mano y

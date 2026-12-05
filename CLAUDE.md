@@ -320,8 +320,11 @@ prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo
 - Dos recuadros: **INSPECTORES** y **ASISTENTES** (`GRUPO_NOMBRES`). Cuántos van en el primero viene con el mes
   (`grupo1` en el doc de Firebase / en el JSON; `GRUPO1_DE_MES`, si no `GROUP_SPLIT_BY_MES`). Todo lo que publica el
   admin vuelve a guardar `grupo1`.
-- Turnos: T, M, TM, MS, MD, N, NV, DV, F, 10C, LAO, MM, LIC (y 13D en diciembre). Bloques: LAO, 10C, LIC.
+- Turnos: T, M, TM, MS, MD, N, NV, DV, F, 10C, LAO, MM, LIC, 13D. Bloques: LAO, 10C, LIC, 13D.
   No trabaja (para "acepta cualquiera"): F, LAO, LIC, 10C, DV, 13D. Colores originales = los de diciembre 2026.
+  **13D es una licencia y DV no se cambia** (a pedido de Guillermo, 5/12): si vienen de lo oficial, como la LIC, nadie
+  los cambia ni los pide (`NO_CAMBIABLES`, `noCambiable`, `esLicencia`); 13D se dibuja como bloque igual que la LIC
+  pero con su texto. No se ofrecen como turno aceptado en un pedido.
 - Ícono y logo: una tragamonedas (a pedido de Guillermo, 4/12; `icons/icon.svg`, y de ahí los PNG con Playwright;
   la versión `maskable` va achicada para que Android no la corte). Se instala también en la PC (Chrome/Edge: ⊕ en la barra).
   Días grises de diciembre 2026: 24, 25 y 31, igual que jefes (`DIAS_CERRADOS_BY_MES`). Sin el corte de noviembre de la vista D (`D_OCULTAR_VIEJO` vacío).
