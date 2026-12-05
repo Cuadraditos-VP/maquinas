@@ -183,7 +183,11 @@ prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo
   más de 70 px; si es más alto que la pantalla, solo desde el título; soltar sobre un turno/día no lo elige). Para que no
   "chispee": se mueve con requestAnimationFrame, el fondo oscuro se aclara a la par y no se toca la opacidad del cuadro.
 - Arriba: solo el selector de mes (el título solo si hay un único mes) y un botón con el
-  apellido del usuario (`btnMiAlmanaque`) que abre su almanaque; el admin no lo ve.
+  apellido del usuario (`btnMiAlmanaque`) que abre su almanaque; el admin y la División no lo ven (a pedido de Guillermo, 5/12).
+- **Globito de acordados sin resolver** (a pedido de Guillermo, 5/12): al admin y a la División (desde la etapa 2), el botón
+  Cambios lleva arriba a la izquierda un globito fucsia con cuántos cambios acordados del mes faltan pasar a lo oficial o
+  rechazar (`data-acu` en `updatePedidosBar`; los `pasado` que no quedaron en lo oficial también cuentan). El rojo de la
+  derecha sigue siendo el de las novedades.
 - Copia de los meses en el celular (cajeros `cajTurnos:<mes>`, jefes `ctFb:<mes>`, máquinas `maqFb:<mes>`) para abrir al
   instante y sin internet; solo en registrados/admin y se borra si el admin libera el celular.
 - Colores de celdas: ámbar = cambio solo en este celular; azul = publicado. **Todos ven el azul en todas las filas** (el 17/11 se había dejado solo en la fila propia; a pedido de
