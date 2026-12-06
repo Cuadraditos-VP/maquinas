@@ -178,9 +178,9 @@ service cloud.firestore {
       allow delete: if esAdmin();
     }
 
-    // Historial de la División: la División agrega; solo el admin lo lee
+    // Historial: lo agregan la División (con su uid) y el admin; solo el admin lo lee
     match /historial_maquinas/{id} {
-      allow create: if esDivision() && request.resource.data.uid == request.auth.uid;
+      allow create: if esAdmin() || (esDivision() && request.resource.data.uid == request.auth.uid);
       allow read, delete: if esAdmin();
     }
 
