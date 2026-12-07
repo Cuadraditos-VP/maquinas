@@ -2445,7 +2445,7 @@
     let miLegajo = "";
     // Período de prueba (a pedido de Guillermo, 5/12): solo estos legajos pueden entrar (además del admin).
     // Vacío = entran todos como siempre.
-    const SOLO_LEGAJOS = window.__TODOS_ENTRAN ? [] : ["60736"]; // las pruebas lo apagan con __TODOS_ENTRAN
+    const SOLO_LEGAJOS = window.__TODOS_ENTRAN ? [] : ["60728"]; // las pruebas lo apagan con __TODOS_ENTRAN
     function legajoPermitido(id) { return !SOLO_LEGAJOS.length || SOLO_LEGAJOS.includes(String(id || "")); }
     function bloqueadoPrueba() { return SOLO_LEGAJOS.length > 0 && currentUser !== "ADMIN" && !legajoPermitido(miLegajo); }
     // Cartel que tapa todo en los aparatos ya registrados con otro legajo (o invitados)

@@ -37,7 +37,7 @@ franco ofrecido y que no haya errores de JavaScript. Si agregás algo importante
 prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo que se detecta solo del `index.html`).
 
 ## Conceptos de la app
-- **Período de prueba** (a pedido de Guillermo, 5/12/2026, solo en máquinas): por ahora solo entra el legajo **60736 (Elola)**
+- **Período de prueba** (a pedido de Guillermo, 5/12/2026, solo en máquinas): por ahora solo entra el legajo **60728 (Elola)**
   y el admin (`SOLO_LEGAJOS`; vacío = entran todos). Otro legajo en "¿Quién sos?" o un código de invitación → "la app está en prueba"
   (`MSG_SOLO_PRUEBA`); los aparatos ya registrados con otro legajo (o invitados) quedan tapados por el cartel `#soloPrueba`
   (con "Entrar como administrador" donde ya se entró como admin), no leen los turnos (`habilitado`) ni reservan su legajo.
