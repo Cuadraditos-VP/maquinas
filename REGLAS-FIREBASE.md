@@ -53,7 +53,7 @@ service cloud.firestore {
       allow read: if puedeVer();
       allow write: if esAdmin();
       allow update: if esDivision()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['people', 'changedAt', 'publicadoPor', 'colores', 'version'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['people', 'changedAt', 'publicadoPor', 'histCeldas', 'colores', 'version'])
         && request.resource.data.people.size() == resource.data.people.size();
     }
 
