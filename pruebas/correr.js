@@ -914,6 +914,20 @@ function chequear(nombre, cond, detalle) {
     chequear("en CJ se distingue lo de su propia fila y lo de filas ajenas",
       tipos.propio === "propio" && tipos.ajeno === "ajeno" && tipos.clsP === "cjpropio" && tipos.clsA === "cjchanged", tipos);
     if (html.includes("function abrirInfoCj")) {
+      // El mismo cambio mandado por varios registros viejos del celular sale una sola vez (24/12)
+      const rep = await AD2.evaluate(() => {
+        const p = people[3], k = p.id + ":27", pk = currentMes + "_" + p.id, antes = propDocs[pk];
+        const pon = (u, c, t) => { cjDocs["zz" + u] = { mes: currentMes, uid: "zz" + u, edits: { [k]: { c, t } } }; };
+        delete propDocs[pk]; [1, 2, 3].forEach(u => pon(u, "T", 500)); pon(4, "N", 400);
+        const sin = fuentesCj(3, 27);
+        propDocs[pk] = { mes: currentMes, id: p.id, edits: { d27: "T" }, t: { d27: 500 } };
+        const con = fuentesCj(3, 27);
+        [1, 2, 3, 4].forEach(u => delete cjDocs["zz" + u]);
+        if (antes) propDocs[pk] = antes; else delete propDocs[pk];
+        return { sin: sin.map(x => x.tipo + x.c), con: con.map(x => x.tipo + x.c), quien: sin[0].quien };
+      });
+      chequear("en CJ, el mismo cambio repetido por registros viejos sale una sola vez (y lo distinto, aparte)",
+        rep.sin.join() === "celT,celN" && rep.con.join() === "propioT,celN" && rep.quien === "un celular sin registrar", rep);
       await wait(500);
       const info = await AD2.evaluate(([s, dC]) => {
         rebuildCj();
@@ -2461,7 +2475,9 @@ function chequear(nombre, cond, detalle) {
       chequear("el admin lo hace División", !!(be.st["division_" + APP] || {})[LEGX] &&
         (await X1.evaluate(() => document.body.classList.contains("is-division"))));
       const xc = await X1.evaluate(() => { window.alert = () => { window.__alerta = true; }; window.__alerta = false;
-        const di = (new Date().getDate() + 2) % 28; openShiftPicker(0, di);
+        let di = (new Date().getDate() + 2) % 28;
+        while (acuerdosPendientesEn(0, di).length || esDiaCerrado(di)) di = (di + 1) % 28;   // un acordado sin avalar abre Acordados, no el turno
+        openShiftPicker(0, di);
         const r = { abre: document.body.classList.contains("shift-open") || document.getElementById("shiftOverlay").classList.contains("open"), yo: document.getElementById("yoOverlay").classList.contains("open"), alerta: window.__alerta, modo: viewMode };
         if (r.abre) { applyShift("X"); document.getElementById("closeShift").click(); }
         r.cambio = people[0].codes[di] === "X"; return r; });
