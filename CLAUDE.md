@@ -271,7 +271,9 @@ prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo
   **Todos lo ven así en todas las filas** (el admin desde el 29/11, todos desde el 30/11, a pedido de Guillermo; en cajeros todavía no): verde = oficial, azul = lo cambió el dueño.
   Lo que publicó la División o el admin queda en verde para todos aunque lo hayan vuelto a lo de la inicial (`ppMesActual` en `cellMark`, 3/12).
   El ⬆ Publicar del admin y "Pasar a lo oficial" de CJ anotan `publicadoPor[k] = {n: "admin", t, adm: 1}` (`publicadoPorAdmin`; antes lo
-  borraban). Al empleado no le llega aviso por lo del admin (a pedido de Guillermo).
+  borraban). Al empleado le llega "Cambiaron tu turno del N: ahora tenés X", sin decir quién fue (a pedido de Guillermo, 30/12; antes no le llegaba nada;
+  `AVISO_ADM_MANO_DESDE`, clave `am:`). No sale si por lo mismo ya le llega "Se descartó tu cambio" o "Se quitó tu pedido". Y lo que el admin autoriza
+  o carga de palabra ya no dice "Ya está en la programación oficial" (lo de la División sí). Los descartes y los rechazos tampoco ("Se descartó tu cambio…", "Se rechazó tu cambio…", 30/12; en Acordados, a los demás les dice solo "Rechazado").
 - **Colores fijos** (a pedido de Guillermo): la app se ve igual con el celular en modo claro u oscuro
   (`<meta name="color-scheme" content="only light">` y `color-scheme: only light` en `:root`), para que Chrome/Samsung no la oscurezcan.
 - **Nube del iPhone**: el iPhone nuevo pone un difuminado debajo de la hora que tapaba los botones de arriba. En
