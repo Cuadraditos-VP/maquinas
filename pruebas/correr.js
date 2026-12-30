@@ -2588,6 +2588,9 @@ function chequear(nombre, cond, detalle) {
       await C.close();
     }
 
+    // Pedirle un franco a un compañero: hay que darle uno a cambio (30/12)
+    await require("./franco")(chequear);
+
     console.log("");
     chequear("sin errores de JavaScript en las páginas", !errores.length, errores);
   } catch (e) {
