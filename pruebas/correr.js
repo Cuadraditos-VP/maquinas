@@ -825,7 +825,7 @@ function chequear(nombre, cond, detalle) {
       }, s);
       chequear("si el admin descarta un cambio, el aviso no dice que fue él", /^Se descartó tu cambio del /.test(avDs.adm) && !/admin/i.test(avDs.adm) && /^La División descartó tu cambio del /.test(avDs.div), avDs);
       chequear("lo que avala el admin no dice \"Ya está en la programación oficial\" (lo de la División sí)",
-        /Pasás a N\.$/.test(avTx.autAdm) && /pasás a N\.$/.test(avTx.palAdm) && /programación oficial\.$/.test(avTx.autDiv) && /programación oficial\.$/.test(avTx.palDiv), avTx);
+        /Avalado<\/b>: tu pedido .*Pasás a N\.$/.test(avTx.autAdm) && /^✅ Tu cambio de palabra .* fue avalado: /.test(avTx.palAdm) && /pasás a N\.$/.test(avTx.palAdm) && /programación oficial\.$/.test(avTx.autDiv) && /programación oficial\.$/.test(avTx.palDiv), avTx);
       // El admin lo vuelve a lo de la inicial: sigue en verde para todos
       await AD.evaluate(([s, d3]) => { openShiftPicker(s.b, d3); applyShift((INITIAL_CODES[s.b] || [])[d3] || ""); document.getElementById("closeShift").click();
         document.getElementById("btnPublish").click(); }, [s, d3]);
@@ -1822,6 +1822,10 @@ function chequear(nombre, cond, detalle) {
         chequear("y A y B lo ven en verde en su fila", mAd.join() === "oficial,oficial", mAd);
         const mC = await C.evaluate(([s, d]) => [markClass(s.a, d), markClass(s.b, d)], [s, dR]);
         chequear("y un tercero también lo ve en verde en las dos filas", mC.join() === "oficial,oficial", mC);
+        // Lo que avaló el admin lo sabe solo él (22/12)
+        const avB = await B.evaluate(() => { revisarAvisos(); return document.getElementById("avisosList").innerText + " | " + calcAvisos().map(x => x.txt).join(" | "); });
+        chequear("al que cambió le llega \"fue avalado\", sin nombrar al admin", /Tu cambio del [^|]* fue avalado/.test(avB) && !/El admin\b|por el admin/i.test(avB), avB);
+        await B.evaluate(() => cerrarAvisos());
         const btAd2 = await AD.evaluate(() => { renderAcuerdos(); return [...document.querySelectorAll("#acuerdosList button")].map(b => b.textContent); });
         chequear("después al admin le dice \"En lo oficial ✓\"", btAd2.includes("En lo oficial ✓"), btAd2);
         if (html.includes("if (yaOfi) btns.appendChild(del)")) chequear("ya en lo oficial, el admin sí puede \"Eliminar\"", btAd2.includes("Eliminar"), btAd2);
