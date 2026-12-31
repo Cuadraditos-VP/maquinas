@@ -346,6 +346,8 @@ prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo
   desde la etapa 2; `botonAnular`, `sePuedeAnular`, `anularAvalado`). Pide el motivo, lo oficial vuelve a lo de antes (`vueltasDeAnular`: la `d` que `publicarCeldas`
   guarda en `publicadoPor` desde el 31/12; si no se sabe, lo que dio cada uno) y les llega el aviso. Queda `estado: "rechazado"` con `rechazo.anulado = 1` y
   `rechazo.era` ("✗ Anulado"). No deja si después se volvió a cambiar alguno de esos turnos. No necesita reglas nuevas.
+  **Tu cambio fue confirmado** (a pedido de Guillermo, 31/12): si el dueño se había adelantado y ya tenía cargado en su fila ese mismo turno, al publicarlo el admin o la
+  División queda `ya: 1` en `publicadoPor` (`yaLoTenia`) y le llega "✅ Tu cambio del N fue confirmado: tenés X" en lugar de "Cambiaron tu turno".
   **Vista D** (de la División): la División arranca en D y su botón de vistas pasa a I y vuelve (no ve la A, a pedido
   de Guillermo); el admin ve
   A → I → CJ → D. D (`viewMode = "division"`) muestra **la programación inicial más los cambios cerrados en el banco

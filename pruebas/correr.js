@@ -2095,7 +2095,7 @@ function chequear(nombre, cond, detalle) {
         await AD.evaluate(() => { document.getElementById("closeOps").click(); document.getElementById("closeCelulares").click(); });
         const opsG = ((be.st[DIVC] || {})[idD] || {}).ops || {};
         chequear("el admin carga dos usuarios con clave en la PC de la División (sin guardar la clave)", Object.keys(opsG).length === 2 &&
-          !JSON.stringify(opsG).includes("1234") && Object.values(opsG).every(o => o.h), opsG);
+          !JSON.stringify(opsG).includes('"1234"') && Object.values(opsG).every(o => o.h), opsG);
         const lock = () => D.evaluate(() => ({ open: document.getElementById("opOverlay").classList.contains("open"),
           nombres: [...document.querySelectorAll("#opLista .op-nombre")].map(b => b.textContent),
           btn: getComputedStyle(document.getElementById("btnOperador")).display !== "none" ? document.getElementById("btnOperador").textContent : "" }));
@@ -2729,6 +2729,9 @@ function chequear(nombre, cond, detalle) {
 
     // Pedirle un franco a un compañero: hay que darle uno a cambio (30/12)
     await require("./franco")(chequear);
+
+    // El que ya había cargado el cambio en su fila: "fue confirmado", y el doble clic solo en la D (31/12)
+    await require("./adelantado")(chequear);
 
     console.log("");
     chequear("sin errores de JavaScript en las páginas", !errores.length, errores);

@@ -4037,7 +4037,7 @@
           codigos: Array.isArray(prev.codigos) && prev.codigos.length ? prev.codigos : ALL_SHIFT_CODES.slice(),
           colores: prev.colores || Object.assign({}, colorMap),
           changedAt,
-          publicadoPor: publicadoPorAdmin(prev, [key]),
+          publicadoPor: publicadoPorAdmin(prev, [key], tp.codes),
           people: people.map((x, i) => ({ id: x.id, name: x.name, codes: tp.codes[i] })),
           inicial: people.map((x, i) => ({ id: x.id, name: x.name, codes: (INITIAL_CODES[i] || x.codes).slice() })),
           grupo1: groupSplit()
@@ -4140,7 +4140,7 @@
         codigos: ALL_SHIFT_CODES.slice(),
         colores: Object.assign({}, colorMap),
         changedAt: Object.assign({}, (loadFbCache(currentMes) || {}).changedAt || {}),
-        publicadoPor: publicadoPorAdmin(loadFbCache(currentMes), tp.cambiados),
+        publicadoPor: publicadoPorAdmin(loadFbCache(currentMes), tp.cambiados, tp.codes),
         people: people.map((p, i) => ({ id: p.id, name: p.name, codes: tp.codes[i] })),
         inicial: people.map((p, i) => ({ id: p.id, name: p.name, codes: (INITIAL_CODES[i] || p.codes).slice() })),
         grupo1: groupSplit()
@@ -4759,12 +4759,19 @@
     // Lo que el admin ya tenía anotado de quién publicó cada celda, sin las que publica ahora
     // Lo que publica el admin también queda anotado (adm: 1), para verlo en verde aunque vuelva a lo de la inicial (3/12).
     // Al empleado le llega "Cambiaron tu turno…", sin decir quién (a pedido de Guillermo, 30/12; antes no le llegaba nada).
-    function publicadoPorAdmin(prev, keys) {
+    // ¿El dueño ya se había adelantado y tenía cargado ese mismo turno en su fila? (queda ya: 1 y le llega "fue confirmado"; a pedido de Guillermo, 31/12)
+    function yaLoTenia(id, di, code, antes) {
+      const pub = propCode(currentMes, String(id), di);
+      return pub != null && normCode(pub) === normCode(code || "") && normCode(antes || "") !== normCode(code || "");
+    }
+    function publicadoPorAdmin(prev, keys, codes) {
       const pp = Object.assign({}, (prev && prev.publicadoPor) || {});
       const t = Date.now();
       (keys || []).forEach(k => { 
         const cut = k.lastIndexOf(":"), pi = people.findIndex(p => String(p.id) === k.slice(0, cut));
         pp[k] = { n: "admin", t, adm: 1, d: pi < 0 ? "" : String((ORIGINAL_CODES[pi] || [])[Number(k.slice(cut + 1))] || "") };   // d = el de antes
+        const di = Number(k.slice(cut + 1));
+        if (codes && pi >= 0 && yaLoTenia(k.slice(0, cut), di, (codes[pi] || [])[di], pp[k].d)) pp[k].ya = 1;
       });
       return pp;
     }
@@ -4792,7 +4799,7 @@
           p.codes[c.di] = c.code || "";
           const k = c.id + ":" + c.di;
           changedAt[k] = version;
-          publicadoPor[k] = Object.assign({}, por, { d: antes });   // d = el turno de antes (para poder anularlo)
+          publicadoPor[k] = Object.assign({}, por, { d: antes }, yaLoTenia(c.id, c.di, c.code, antes) ? { ya: 1 } : {});   // d = el turno de antes (para poder anularlo)
         });
         tx.update(ref, { people: ppl, changedAt, publicadoPor, version });
         if (extra) extra(tx);
@@ -7498,6 +7505,12 @@
           const di = Number(key.slice(cut + 1));
           const per = fb.people.find(q => String(q.id) === yo);
           const c = per && Array.isArray(per.codes) ? String(per.codes[di] || "") : "";
+          // Ya lo había cargado así en su fila: solo se le confirma, sin decir quién fue (a pedido de Guillermo, 31/12)
+          if (x.ya) {
+            out.push({ k: "ya:" + mes + ":" + key + ":" + (x.t || 0), tipo: "z", t: x.t || 0,
+              txt: "✅ Tu cambio del " + fechaAviso(mes, di + 1) + " fue confirmado" + (c ? ": tenés <b>" + escH(c) + "</b>" : "") + "." });
+            return;
+          }
           if (x.adm) {
             // Lo cambió el admin (a pedido de Guillermo, 30/12): no se dice quién fue. Si ya le llega otro aviso por lo mismo, no se repite
             const ds = ((propDocs[mes + "_" + yo] || {}).descartados || {})["d" + di];
