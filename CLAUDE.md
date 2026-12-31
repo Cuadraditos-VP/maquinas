@@ -338,6 +338,10 @@ prueba (y copiala a la gemela). `pruebas/` es igual que en jefes (solo cambia lo
   **Eliminar** (solo el admin) aparece solo cuando el cambio ya está en lo oficial (y en los rechazados y autorizados): a pedido de
   Guillermo (5/12), porque antes de avalarlo se confundía con Rechazar y el cambio quedaba en el limbo (cargado en los dos celulares,
   sin acuerdo para avalar). Eliminar solo saca el cambio de la lista; para decir que no, Rechazar.
+  **Anular lo avalado** (a pedido de Guillermo, 31/12): en Acordados, en lo que ya está en lo oficial, de palabra o autorizado, botón **Anular** (admin y División
+  desde la etapa 2; `botonAnular`, `sePuedeAnular`, `anularAvalado`). Pide el motivo, lo oficial vuelve a lo de antes (`vueltasDeAnular`: la `d` que `publicarCeldas`
+  guarda en `publicadoPor` desde el 31/12; si no se sabe, lo que dio cada uno) y les llega el aviso. Queda `estado: "rechazado"` con `rechazo.anulado = 1` y
+  `rechazo.era` ("✗ Anulado"). No deja si después se volvió a cambiar alguno de esos turnos. No necesita reglas nuevas.
   **Vista D** (de la División): la División arranca en D y su botón de vistas pasa a I y vuelve (no ve la A, a pedido
   de Guillermo); el admin ve
   A → I → CJ → D. D (`viewMode = "division"`) muestra **la programación inicial más los cambios cerrados en el banco
