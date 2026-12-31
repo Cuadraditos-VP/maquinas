@@ -4759,7 +4759,10 @@
     function publicadoPorAdmin(prev, keys) {
       const pp = Object.assign({}, (prev && prev.publicadoPor) || {});
       const t = Date.now();
-      (keys || []).forEach(k => { pp[k] = { n: "admin", t, adm: 1 }; });
+      (keys || []).forEach(k => { 
+        const cut = k.lastIndexOf(":"), pi = people.findIndex(p => String(p.id) === k.slice(0, cut));
+        pp[k] = { n: "admin", t, adm: 1, d: pi < 0 ? "" : String((ORIGINAL_CODES[pi] || [])[Number(k.slice(cut + 1))] || "") };   // d = el de antes
+      });
       return pp;
     }
     // Cambia en lo oficial solo esas celdas ({ id, di, code }), leyendo lo último de Firebase
@@ -8391,7 +8394,7 @@
     // Botón "Anular" para Acordados y el cuadro del turno ("despues": qué redibujar)
     function botonAnular(k, a, despues) {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "ped-act sec bt-anular"; b.textContent = "Anular";
+      b.type = "button"; b.className = "ped-act sec bt-anular"; b.dataset.k = k; b.textContent = "Anular";
       b.addEventListener("click", async () => {
         if (b.disabled) return;
         b.disabled = true;
